@@ -7,7 +7,7 @@
 - [x] Download Gaia DR3 for the region (`scripts/fetch_gaia.py`)
 - [x] Plate solve of the JPG: failed (6 attempts); **replaced** by the MAST L4 catalogs, which already have RA/Dec (`docs/VALIDATION.md`)
 - [x] Astrometric validation against Gaia (42σ, ~30 mas, 1 skycell; 83–89% across the 4). Catalog purity and HST: pending
-- [ ] Validate the dust web against Herschel Hi-GAL / extinction maps
+- [~] Validate the dust web against Herschel Hi-GAL: done on the 12′ patch (`scripts/higal_compare.py`), **no positive correlation** (Spearman −0.22, null −0.07±0.13): not validated; needs the full mosaic and a foreground-subtracted column map (`docs/VALIDATION.md`)
 - [x] Planetary microlensing anomaly finder (prototype, synthetic curves)
 - [~] Real GBTDS data (F146): forced photometry on 20 L2 exposures done (`scripts/forced_phot.py`, own ASDF reader); repeatability 3% (catalog 3.7–5%), limited by the single-ePSF model; the persistent-scatter stars are PSF/pixel-phase systematics (uncorrelated between consecutive exposures), no variable confirmed (`docs/VARIABILITY.md`). Next: spatially varying phase-aware PSF, then microlensing/planet fits (MulensModel/pyLIMA not installed).
 - [x] Georeferencing: solved with the MAST L4 catalogs (native ra/dec); astrometry vs Gaia validated on 1 skycell (42σ, ~30 mas)

@@ -95,3 +95,15 @@ Known to me, but **not verified in this session** (confirm access): VVV/VVVX (VI
 
 ## Would Lean apply?
 **Almost not at all.** Lean verifies mathematical proofs, not data or scientific code. Where it could fit: formalizing purely statistical lemmas (e.g. unbiasedness of the Landy-Szalay estimator) — enormous work for little benefit here. The "validation" that matters in this project is empirical: **automated tests** (`pytest tests`), **injection-recovery**, **synthetic controls** and **cross-matching with independent catalogs**. The merit of the recent Lean episodes (Riemann proof) is the habit of *independent, reproducible auditing*, which can be copied without Lean.
+
+## Comparison with Herschel Hi-GAL dust (column density)
+
+`scripts/higal_compare.py` compares the Roman F158−F213 colour map (12″ cells, 1,919 cells) with the public Hi-GAL PPMAP dust column density and temperature of the tile centred on l=0° (Marsh et al.; Cardiff ViaLactea archive, 6″ pixels, ~12″ resolution; downloaded to `data/higal/`, not redistributed). Figure: `docs/img/higal_vs_roman.png`; numbers in `outputs/reddening/higal_vs_roman.csv`.
+
+| Quantity | Spearman with Roman F158−F213 | Null (Hi-GAL map shifted by 1–4′, 32 shifts) |
+|---|---|---|
+| N(H2), raw maps | −0.22 | −0.07 ± 0.13 |
+| N(H2), high-pass maps (σ = 4 cells) | −0.10 | −0.02 ± 0.03 |
+| dust temperature | +0.32 | not computed |
+
+Hi-GAL gives N(H2) ≈ 550×10²⁰ cm⁻² (p5–p95: 292–1,771) and T ≈ 26 K in these cells. **Result: no positive correlation, so the Roman reddening map is NOT validated by Hi-GAL in this 12′ patch, and the dust web cannot be called confirmed.** The (weak, negative) sign is expected from the geometry and the selection: the Hi-GAL column integrates the whole line of sight through the Central Molecular Zone, which is optically thick in the near infrared (that column corresponds to A_V of tens of magnitudes), while the stars that survive the detection cuts are mostly in front of or at the edge of the dust, and in the highest-column cells background stars drop out, leaving a bluer foreground sample (censoring). The high-pass anti-correlation is ~2.7σ against the shifted-map null and is probably this selection effect, not a physical result. A proper test needs the full mosaic, a foreground-subtracted column map and a model of the star distribution along the line of sight.
