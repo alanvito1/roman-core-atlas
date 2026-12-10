@@ -13,7 +13,17 @@ Baixei o Gaia DR3 (610.633 fontes com G<17 num cone de 2,4° ao redor de Sgr A*,
 | 3 | 503 (mais brilhantes) | G<12,5 | 3,5σ (62 vs 39±7) | escala 3,11″/px ≈ limite superior |
 
 **Causa provável:** a 3″/px (a imagem foi reduzida ~27× em relação ao original) quase só restam brilho difuso e grão; as poucas estrelas isoladas são insuficientes e a relação entre brilho no render e G do Gaia é fraca. Não gravei nenhum WCS, para não induzir erro.
-**Próximos passos possíveis:** (a) usar a versão 12,5% do mosaico (12188×13478 px, ~0,88″/px, 290 MB), onde as estrelas são resolvidas; (b) dados FITS/ASDF reais do MAST, que trazem WCS; (c) âncoras manuais (estrelas brilhantes identificadas à mão).
+### Versão 12,5% (12188×13478 px, 305 MB): também não convergiu
+Baixei a versão de 12,5% (`data/galactic_center_125/`, fora do git); as estrelas são resolvidas e saem com spikes de difração, mas o casamento continuou sem solução válida:
+
+| Tentativa | Método | Resultado |
+|---|---|---|
+| 4 | `plate_solve_hires.py`, quadro equatorial, 6.000 detecções mais brilhantes × Gaia G<12,5, rotação 0–360° | z=4,5; teste nulo 0,5σ (302 vs 291±23) |
+| 5 | idem, quadro **galáctico** (o plano da Via Láctea está na horizontal), rotação ±10° | z=3,3; teste nulo 1,9σ |
+| 6 | `plate_solve_pairs.py`: votação de pares de estrelas **azuis** (primeiro plano, brilhantes no render e no Gaia), sem supor orientação | z≈3; pico na borda da faixa de escala (0,95 → 1,24″/px); picos iguais nas duas paridades = artefato |
+
+**Leitura:** o brilho das estrelas laranja do bojo no render (infravermelho próximo) não tem relação com a magnitude G do Gaia (muito avermelhadas), e o render tem contraste/saturação estirados. Casar por densidade ou por brilho não funciona; a votação de pares também não, pelo menos sem normalizar o número de pares por escala. Nenhum WCS foi gravado. Os scripts ficam no repositório como tentativas documentadas.
+**Próximos passos possíveis:** (a) dados FITS/ASDF reais do MAST, que trazem WCS (a rota mais confiável; ainda não verifiquei se foram publicados); (b) âncoras manuais: identificar à mão 4–6 estrelas brilhantes e isoladas (inclusive em imagens de recorte com legenda) e ajustar o WCS por mínimos quadrados; (c) casar com um catálogo no infravermelho próximo (2MASS/VVV/UKIDSS) em vez do Gaia, que combina melhor com F158/F184 (o VizieR não respondeu daqui; tentar via IRSA/MAST).
 
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):

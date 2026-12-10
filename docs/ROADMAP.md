@@ -6,7 +6,7 @@
 - [x] Completude por injeção-recuperação e controle Poisson (`docs/ANALISE.md`)
 - [x] Baixar Gaia DR3 da região (`scripts/fetch_gaia.py`)
 - [ ] Plate solve: **falhou** no JPG de 3″/px (3 tentativas, ver `docs/VALIDACAO.md`); tentar a versão 12,5% (290 MB) ou FITS do MAST
-- [ ] Pureza e validação contra Gaia/HST (depende do plate solve)
+- [ ] Pureza e validação contra Gaia/HST (depende do plate solve; 6 tentativas falharam, ver docs/VALIDACAO.md)
 - [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
