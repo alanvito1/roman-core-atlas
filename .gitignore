@@ -20,3 +20,4 @@ venv/
 outputs/
 locator/*
 !locator/index.html
+!locator/lmc.html
