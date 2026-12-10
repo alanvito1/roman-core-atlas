@@ -66,6 +66,13 @@ Mediana das cores AB por célula de 12″ (63×62 células; estrelas não extens
 - Correlação com densidade de fontes: Spearman 0,07 (ou seja, o avermelhamento fino não explica a densidade em escala de 12″).
 **Pendente:** comparar com a teia de poeira do JPG (exige o WCS do JPG, que não temos; mas o MAST tem os `preview.png` georreferenciáveis dos skycells) e com mapas Herschel/Hi-GAL.
 
+### Comparação com a teia de poeira do JPG: **registro não resolvido**
+Para comparar pixel a pixel a poeira do JPG (sem WCS) com o mapa de avermelhamento do Roman (com WCS), tentei localizar o retalho de 4 skycells dentro do JPG 12,5% (`scripts/register_jpg.py`: correlação cruzada normalizada com máscara, paridade × rotação × escala, janela de 2600 px em torno de Sgr A*):
+- **Contagem de fontes F158 × luminância do JPG:** NCC 0,31, z=3,3, rotação/escala no limite da busca, hipóteses concorrentes empatadas. Falhou.
+- **Fluxo F158 × luminância do JPG:** NCC 0,50 com paridade −1 (l cresce para a esquerda, como esperado), rotação entre −5° e 0° e centro em (4830–4880, 8440±20) px do JPG 12,5%, de forma consistente entre todas as hipóteses. Mas o plateau é plano em rotação e escala (NCC 0,41–0,50 para escalas 0,78–1,00″/px e ±10°), ou seja, só o brilho em grande escala do núcleo (NSC) é casado: **dá a posição aproximada do retalho, não a orientação nem a escala**.
+- **Cor F158−F213 (rastreador direto de poeira) × JPG passa-alta:** correlações de ±0,15 em posições aleatórias, sem pico consistente. Nenhuma correlação poeira-poeira detectável.
+Conclusão: com o JPG (render com estiramento forte, ~3,5× menos resolução que o original) e um retalho de só 12′, não há detalhe de poeira suficiente para registrar a imagem. Fica como resultado negativo. A comparação quantitativa da teia (junções, expoente da cauda, orientação) continua só no JPG; o Roman tem o mapa de avermelhamento (acima) com WCS, e o passo seguinte natural é aplicar a mesma extração de filamentos a esse mapa e comparar as estatísticas, sem precisar de registro.
+
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
 - **Euclid Deep Bulge Survey**, 150 M de estrelas ([arXiv:2612.00156](https://arxiv.org/abs/2612.00156)): contagens e IMF no bulbo.
