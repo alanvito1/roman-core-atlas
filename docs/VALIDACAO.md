@@ -27,7 +27,14 @@ Baixei a versão de 12,5% (`data/galactic_center_125/`, fora do git); as estrela
 
 ### Dados reais no MAST: **já publicados** (verificado em 10/12/2026)
 `astroquery.mast.MastMissions(mission='roman')` responde daqui. Programa **1054** (título MAST: "CAR-910 Early GBTDS observations"), cobrindo o Centro Galáctico em 15/set–20/out/2026, com mosaicos L3/L4 por *skycell* (~4,6′) nos filtros F062, F087, F106, F129, F146, F158, F184 e F213, todos `PUBLIC`. Cada skycell tem `*_coadd.asdf` (L3, ~500 MB, com WCS), `*_segm.asdf` (L4, ~100 MB), `*_cat.parquet` (L4, ~12 MB, **catálogo de fontes**) e preview PNG. O skycell central (`267m27x51y29`) é o de RA 266,4546, Dec −29,0260. Baixei o catálogo e o preview do F158 em `data/mast/` (fora do git). Isso torna o plate solve do JPG desnecessário: o catálogo já traz RA/Dec e dá para cruzar direto com Gaia.
-Pendente: ler o parquet (falta `pyarrow`), medir colunas e casar com o Gaia.
+**Cruzamento com o Gaia DR3 (primeiro resultado real):** `scripts/crossmatch_gaia.py` no skycell central, F158 (catálogo `cat.parquet`: **42.956 fontes**, com ra/dec, `psf_flux`, `kron_abmag`, `det_significance`, `sharpness`, `dust_ebv`, flags). Gaia G<17 corrigido de movimento próprio para 2026,8: 82 estrelas no skycell (a extinção no centro é forte).
+
+| Raio | Gaia recuperadas | Controle (Gaia deslocado 3–10″) | Significância |
+|---|---|---|---|
+| 0,5″ | 79/82 (96%) | 30±4 | 13σ |
+| 0,15″ | 73/82 (89%) | 3±1,7 | **42σ** |
+
+Astrometria Roman−Gaia: deslocamento sistemático de ~−28 mas em Dec (≈−2 mas em RA), dispersão ~40 mas; mediana |Δ| = 26 mas (ordem de 0,5 px de 0,055″/px). As 7 estrelas G<14,5 têm resíduos maiores (50–125 mas), compatível com saturação/centroide das mais brilhantes. Das estrelas Gaia na faixa 12<G<14, 62% foram recuperadas (as brilhantes saturam). **Limite:** é UM skycell (4,6′ de ~3,4°) e UM filtro; falta repetir nos demais e medir a pureza do catálogo Roman (a maior parte das 42.877 fontes sem Gaia é esperada: o Gaia não vê estrelas avermelhadas/fracas do bojo).
 
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
