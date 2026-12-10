@@ -15,7 +15,8 @@ Em vez de escrever tudo do zero, o projeto **integra** ferramentas existentes e 
 ## Roadmap
 Veja [docs/ROADMAP.md](docs/ROADMAP.md). Resumo:
 1. **Dados**: baixar e documentar as imagens públicas (feito; script abaixo).
-2. **Detecção**: baseline clássico (photutils/SEP) → fotometria PSF → detector de deep learning para campo lotado.
+2. **Detecção**: baseline clássico (photutils) já feito, ver [docs/BASELINE.md](docs/BASELINE.md) → fotometria PSF → detector de deep learning para campo lotado.
+   **Planetas**: buscador de anomalias de microlente em curvas de luz (`scripts/planet_search.py`); planetas não aparecem em imagens estáticas.
 3. **Catálogo**: tabela de fontes com coordenadas (WCS), fluxos e incertezas, no formato astropy/FITS/Parquet.
 4. **Cruzamento**: Gaia, SIMBAD, VizieR, Chandra, Euclid; marcar fontes novas/sem contrapartida.
 5. **Localizador**: visualizador web (HiPS/Aladin Lite) com busca por coordenada ou nome.

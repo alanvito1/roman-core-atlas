@@ -2,7 +2,10 @@
 
 - [x] Baixar imagens públicas do Centro Galáctico (`scripts/download_images.py`)
 - [x] Coletar e selecionar literatura recente (`research/`)
-- [ ] Baseline: detecção com photutils/SEP no mosaico e nos recortes; medir completude com estrelas sintéticas
+- [x] Baseline: detecção com photutils no mosaico e nos recortes (`docs/BASELINE.md`)
+- [ ] Medir completude/pureza com estrelas sintéticas injetadas e comparar com Gaia/HST
+- [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
+- [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
 - [ ] Georreferenciar: obter WCS (ou ancorar com Gaia) para converter pixels em coordenadas galácticas
 - [ ] Catálogo v0 (Parquet + CSV) com ID, posição, fluxo, incerteza, flags
 - [ ] Cruzamento com Gaia/SIMBAD/VizieR e lista de fontes sem contrapartida
