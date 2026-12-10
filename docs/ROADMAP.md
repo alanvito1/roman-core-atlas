@@ -14,7 +14,7 @@
 - [x] Catálogo v0 F158 (4 skycells públicos, 169.560 fontes); demais filtros e skycells ainda não publicados no MAST
 - [x] Catálogo multi-filtro v1 (F062–F213 nos 4 skycells públicos; F146 série temporal não baixado)
 - [x] Mapa de avermelhamento (F158−F213 e F129−F184, α≈2,3); ver docs/VALIDACAO.md
-- [ ] Aplicar a extração de filamentos (Frangi/esqueleto) ao mapa de avermelhamento do Roman e comparar estatísticas com o JPG (registro pixel a pixel do JPG falhou)
+- [x] Extração de filamentos no Roman (densidade e avermelhamento) com controles: excesso fraco, sem teia (docs/ANALISE.md 3b)
 - [ ] Catálogo v0 (Parquet + CSV) com ID, posição, fluxo, incerteza, flags
 - [ ] Cruzamento com Gaia/SIMBAD/VizieR e lista de fontes sem contrapartida
 - [ ] Localizador web (busca por coordenada/nome, sobreposição do catálogo)

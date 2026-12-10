@@ -49,6 +49,18 @@ Extração: Frangi multi-escala sobre log-luminância sem estrelas, histerese, e
 
 **Maior padrão:** a poeira se concentra no plano e forma um complexo de arcos/laços nuvem-no-topo-centro (posição ≈ x 2100–2250, y 1470–1600 px; tile de maior significância, z = 6,5). A rede é bem conectada (muitas junções de 3 ramos), em contraste com filamentos isolados longe do plano.
 
+### 3b. Mesma extração de filamentos nos dados do Roman (com WCS): `scripts/dust_web_roman.py`
+Frangi (σ=2–8 células) + histerese (percentis 93/99) + esqueleto, igual ao JPG, mas em células de 3″ do **catálogo multi-filtro v1** (retalho de 4 skycells, ~12′): campo A = densidade de fontes F158 (poeira = déficit); campo B = avermelhamento (cor F158−F213). Controles, 20 cada: (1) fase aleatória do próprio campo (mesmo espectro) e (2) Poisson sobre densidade suave (sem filamentos). Figura: `docs/img/dust_web_roman.png`.
+
+| Campo | Esqueleto (px) | Maior filamento | Comp. ≥25 px | Junções/1000 px | Excesso de esqueleto vs nulo (fase / Poisson) |
+|---|---|---|---|---|---|
+| densidade | 178 | 28 px (84″) | 1 | 33,7 | z = 4,5 / 3,8 |
+| avermelhamento | 215 | 34 px (102″) | 3 | 9,3 | z = 2,9 / 3,4 |
+
+- **Resultado:** o retalho é pobre em filamentos. O esqueleto (6,6 e 10,7 px por 1000 px de área) tem só 2–4× o do nulo, e o maior filamento mede ~1,5′. Junções por 1000 px e orientação em relação ao plano (χ² e fração a <30° do plano) **não diferem** dos controles (|z| ≲ 2,4 sem correção para 24 comparações).
+- **Comparação com o JPG:** no mosaico inteiro há 1.706 junções e filamentos de centenas de px, mas ali a poeira dominante são as nuvens fora do retalho. Não dá para comparar números absolutos (campo 12× menor, fora das nuvens maiores; e o JPG não tem WCS para recortar a mesma região).
+- **Leitura honesta:** há um excesso modesto de estrutura linear acima do ruído nos dois traçadores (que usam as mesmas estrelas, não são independentes), mas nada que sustente "teia". Concorda com a análise topológica independente em `docs/TEIA_TOPOLOGIA.md` (efeito fraco, não confirmado). Para testar de verdade é preciso mais área (os demais skycells do programa 1054 ainda não estão no MAST) ou o mosaico completo com WCS.
+
 ## 4. Anomalias candidatas (todas a validar)
 - **Densidade estelar** (star-forming_region2): 7 tiles de 100 px com z ≥ 4,3; mais forte em (3250, 1150) px, z = 5,9, 44 vs ~19 esperadas. Pode ser aglomerado ou região com menos poeira.
 - **Poeira:** 15 tiles com |z| ≥ 3 em `outputs/baseline/dust_tile_anomalies.csv` (o mais forte z = 6,5).
