@@ -1,5 +1,5 @@
-"""Baixa catalogos L4 (*_cat.parquet) e previews do programa 1054 (Centro Galactico) no MAST, por filtro/skycell.
-Pula o que ja existe (cache do astroquery). Uso: python scripts/fetch_mast_cats.py --filters F062 F106 --skycells 267m27x51y29 ...
+"""Download L4 catalogs (*_cat.parquet) and previews of program 1054 (Galactic Center) from MAST, by filter/skycell.
+Skips what already exists (astroquery cache). Usage: python scripts/fetch_mast_cats.py --filters F062 F106 --skycells 267m27x51y29 ...
 """
 import argparse
 from astroquery.mast import MastMissions
@@ -15,5 +15,5 @@ df = r.to_pandas()
 ok = (df.dataset_category == "skycell") & df.optical_element.isin(a.filters) & df.fileSetName.str.contains(a.skycell_regex)
 prods = m.get_product_list(r[list(df.index[ok])])
 sel = prods[[k for k in range(len(prods)) if str(prods["filename"][k]).endswith(("cat.parquet", "preview.png"))]]
-print(len(sel), "arquivos,", round(sum(sel["size"]) / 1e6), "MB", flush=True)
+print(len(sel), "files,", round(sum(sel["size"]) / 1e6), "MB", flush=True)
 print(len(m.download_products(sel, download_dir=a.dest)), "ok")

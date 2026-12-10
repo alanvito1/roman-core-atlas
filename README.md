@@ -1,46 +1,46 @@
 # Roman Core Atlas
 
-> Mapa aberto e colaborativo do **centro da Via Láctea** a partir das primeiras imagens do **Nancy Grace Roman Space Telescope** (NASA, 7/12/2026): detecção de fontes, catalogação, cruzamento com Gaia/SIMBAD/Chandra/Euclid e um localizador de objetos.
+> An open, collaborative map of the **center of the Milky Way** built from the first images of the **Nancy Grace Roman Space Telescope** (NASA, Dec 7, 2026): source detection, cataloging, cross-matching with Gaia/SIMBAD/Chandra/Euclid, and an object locator.
 
 *English: an open, community-driven atlas of the Galactic Center built on the first-light images of NASA's Roman Space Telescope: source detection, cataloging, cross-matching with Gaia/SIMBAD/Chandra/Euclid, and an object locator.*
 
-**Status:** em fase inicial (pré-lançamento). Contribuições serão bem-vindas depois da abertura pública.
+**Status:** early stage (pre-launch). Contributions will be welcome after the public release.
 
-## Por que
-O mosaico do Centro Galáctico (28 campos, ~300 milhões de estrelas, 8550×4812 px na versão pública) é inédito. A região é extremamente lotada: estrelas se sobrepõem, há poeira e nebulosas. Detectar e catalogar bem essas fontes é um problema aberto, e ainda não há ferramenta oficial do Roman para isso (o projeto Roman diz que não planeja criar novas ferramentas de análise e conta com o ecossistema Python existente).
+## Why
+The Galactic Center mosaic (28 fields, ~300 million stars, 8550×4812 px in the public version) is unprecedented. The region is extremely crowded: stars overlap, and there is dust and nebulosity. Detecting and cataloging these sources well is an open problem, and there is still no official Roman tool for it (the Roman project says it does not plan to create new analysis tools and relies on the existing Python ecosystem).
 
-## Princípio: não reinventar a roda
-Em vez de escrever tudo do zero, o projeto **integra** ferramentas existentes e **foca no Centro Galáctico**. Veja [docs/TOOLS.md](docs/TOOLS.md).
+## Principle: don't reinvent the wheel
+Instead of writing everything from scratch, the project **integrates** existing tools and **focuses on the Galactic Center**. See [docs/TOOLS.md](docs/TOOLS.md).
 
 ## Roadmap
-Veja [docs/ROADMAP.md](docs/ROADMAP.md). Resumo:
-1. **Dados**: baixar e documentar as imagens públicas (feito; script abaixo).
-2. **Detecção**: baseline clássico (photutils) já feito, ver [docs/BASELINE.md](docs/BASELINE.md) → fotometria PSF → detector de deep learning para campo lotado.
-   **Planetas**: buscador de anomalias de microlente em curvas de luz (`scripts/planet_search.py`); planetas não aparecem em imagens estáticas.
-3. **Catálogo**: tabela de fontes com coordenadas (WCS), fluxos e incertezas, no formato astropy/FITS/Parquet.
-4. **Cruzamento**: Gaia, SIMBAD, VizieR, Chandra, Euclid; marcar fontes novas/sem contrapartida.
-5. **Localizador**: visualizador web (HiPS/Aladin Lite) com busca por coordenada ou nome.
-6. **Descobertas**: candidatos a anomalias (nebulosas planetárias, objetos Herbig-Haro, regiões de formação estelar) com validação.
+See [docs/ROADMAP.md](docs/ROADMAP.md). Summary:
+1. **Data**: download and document the public images (done; script below).
+2. **Detection**: classical baseline (photutils) already done, see [docs/BASELINE.md](docs/BASELINE.md) → PSF photometry → deep-learning detector for crowded fields.
+   **Planets**: microlensing anomaly finder on light curves (`scripts/planet_search.py`); planets do not show up in static images.
+3. **Catalog**: source table with coordinates (WCS), fluxes and uncertainties, in astropy/FITS/Parquet format.
+4. **Cross-matching**: Gaia, SIMBAD, VizieR, Chandra, Euclid; flag new sources / sources without a counterpart.
+5. **Locator**: web viewer (HiPS/Aladin Lite) with search by coordinate or name.
+6. **Discoveries**: candidate anomalies (planetary nebulae, Herbig-Haro objects, star-forming regions) with validation.
 
-## Começando
+## Getting started
 ```bash
 pip install -r requirements.txt
-python scripts/download_images.py      # ~145 MB em data/galactic_center/
+python scripts/download_images.py      # ~145 MB in data/galactic_center/
 ```
-As imagens públicas são **JPG/PNG renderizados**, não dados científicos calibrados: servem para prototipar. Dados FITS/ASDF reais virão do arquivo MAST quando disponíveis.
+The public images are **rendered JPG/PNG files**, not calibrated science data: they are good for prototyping. Real FITS/ASDF data will come from the MAST archive when available.
 
-## Análises
-- [docs/ANALISE.md](docs/ANALISE.md): completude, distâncias entre estrelas (contra controle Poisson), teia de poeira, anomalias.
-- [docs/VALIDACAO.md](docs/VALIDACAO.md): fontes de comparação e o papel (limitado) do Lean.
-- Testes: `pytest tests`.
+## Analyses
+- [docs/ANALYSIS.md](docs/ANALYSIS.md): completeness, distances between stars (against a Poisson control), dust web, anomalies.
+- [docs/VALIDATION.md](docs/VALIDATION.md): comparison sources and the (limited) role of Lean.
+- Tests: `pytest tests`.
 
-## Pesquisa
-- [research/SELECAO.md](research/SELECAO.md): artigos dos últimos 90 dias relevantes ao projeto, com tamanho dos PDFs.
-- [research/papers.csv](research/papers.csv): todos os 190 artigos coletados (`python scripts/fetch_papers.py`).
+## Research
+- [research/SELECTION.md](research/SELECTION.md): papers from the last 90 days relevant to the project, with PDF sizes.
+- [research/papers.csv](research/papers.csv): all 190 collected papers (`python scripts/fetch_papers.py`).
 
-## Créditos e licença
-- Código: [MIT](LICENSE).
-- Imagens: **NASA/STScI** (missão Roman). Este projeto é independente e **não é afiliado nem endossado pela NASA ou pelo STScI**. As imagens não são versionadas aqui; consulte as [diretrizes de uso de mídia da NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/) e a [página oficial das primeiras imagens](https://science.nasa.gov/mission/roman-space-telescope/first-images/) para o crédito correto.
+## Credits and license
+- Code: [MIT](LICENSE).
+- Images: **NASA/STScI** (Roman mission). This project is independent and is **not affiliated with or endorsed by NASA or STScI**. The images are not versioned here; see the [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and the [official first-images page](https://science.nasa.gov/mission/roman-space-telescope/first-images/) for the correct credit.
 
-## Palavras-chave
+## Keywords
 galactic center, Milky Way, Sagittarius A*, Roman Space Telescope, WFI, crowded field photometry, source detection, deblending, astronomy catalog, HiPS, astropy, photutils, open science

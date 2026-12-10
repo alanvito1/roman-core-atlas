@@ -1,23 +1,23 @@
 # Roadmap
 
-- [x] Baixar imagens públicas do Centro Galáctico (`scripts/download_images.py`)
-- [x] Coletar e selecionar literatura recente (`research/`)
-- [x] Baseline: detecção com photutils no mosaico e nos recortes (`docs/BASELINE.md`)
-- [x] Completude por injeção-recuperação e controle Poisson (`docs/ANALISE.md`)
-- [x] Baixar Gaia DR3 da região (`scripts/fetch_gaia.py`)
-- [x] Plate solve do JPG: falhou (6 tentativas); **substituído** pelos catálogos L4 do MAST, que já têm RA/Dec (`docs/VALIDACAO.md`)
-- [x] Validação astrométrica contra Gaia (42σ, ~30 mas, 1 skycell; 83–89% nos 4). Pureza do catálogo e HST: pendentes
-- [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
-- [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
-- [~] Dados reais do GBTDS (F146, 15 épocas): fotometria do catálogo público não é estável (3–5% intra-noite), 19 candidatas de excesso persistente NÃO confirmadas (`docs/VARIABILIDADE.md`). Microlente/planetas: faltam curvas densas, fotometria forçada em L2 e MulensModel
-- [x] Georreferenciar: resolvido com os catálogos L4 do MAST (ra/dec nativos); astrometria vs Gaia validada em 1 skycell (42σ, ~30 mas)
-- [x] Catálogo v0 F158 (4 skycells públicos, 169.560 fontes); demais filtros e skycells ainda não publicados no MAST
-- [x] Catálogo multi-filtro v1 (F062–F213 nos 4 skycells públicos; F146 série temporal não baixado)
-- [x] Mapa de avermelhamento (F158−F213 e F129−F184, α≈2,3); ver docs/VALIDACAO.md
-- [x] Extração de filamentos no Roman (densidade e avermelhamento) com controles: excesso fraco, sem teia (docs/ANALISE.md 3b)
-- [x] Catálogo de release (Parquet + CSV.gz) com ID, posição, fluxo, incerteza e `quality` (`docs/CATALOGO.md`)
-- [x] Cruzamento com Gaia e listas sem contrapartida (6.080 IR sem Gaia; 42 Gaia sem Roman). SIMBAD/VizieR inacessíveis (404): pendente
-- [x] Localizador web (`scripts/build_locator.py`, HTML único; falta teste visual em navegador)
-- [ ] Detector de deep learning para campo lotado, comparado ao baseline
-- [~] Triagem: 1.218 outliers de cor listados; **validação humana pendente**
-- [x] Dados reais do MAST (L3/L4) já em uso; falta baixar os `coadd.asdf` (~500 MB cada) se precisar de pixels
+- [x] Download public Galactic Center images (`scripts/download_images.py`)
+- [x] Collect and select recent literature (`research/`)
+- [x] Baseline: photutils detection on the mosaic and cutouts (`docs/BASELINE.md`)
+- [x] Completeness via injection-recovery and Poisson control (`docs/ANALYSIS.md`)
+- [x] Download Gaia DR3 for the region (`scripts/fetch_gaia.py`)
+- [x] Plate solve of the JPG: failed (6 attempts); **replaced** by the MAST L4 catalogs, which already have RA/Dec (`docs/VALIDATION.md`)
+- [x] Astrometric validation against Gaia (42σ, ~30 mas, 1 skycell; 83–89% across the 4). Catalog purity and HST: pending
+- [ ] Validate the dust web against Herschel Hi-GAL / extinction maps
+- [x] Planetary microlensing anomaly finder (prototype, synthetic curves)
+- [~] Real GBTDS data (F146, 15 epochs): public catalog photometry is not stable (3–5% within a night), 19 persistent-excess candidates NOT confirmed (`docs/VARIABILITY.md`). Microlensing/planets: dense light curves, forced photometry on L2 and MulensModel are missing
+- [x] Georeferencing: solved with the MAST L4 catalogs (native ra/dec); astrometry vs Gaia validated on 1 skycell (42σ, ~30 mas)
+- [x] F158 v0 catalog (4 public skycells, 169,560 sources); other filters and skycells not yet published on MAST
+- [x] Multi-filter v1 catalog (F062–F213 on the 4 public skycells; F146 time series not downloaded)
+- [x] Reddening map (F158−F213 and F129−F184, α≈2.3); see docs/VALIDATION.md
+- [x] Filament extraction on Roman data (density and reddening) with controls: weak excess, no web (docs/ANALYSIS.md 3b)
+- [x] Release catalog (Parquet + CSV.gz) with ID, position, flux, uncertainty and `quality` (`docs/CATALOG.md`)
+- [x] Cross-match with Gaia and lists of sources without counterparts (6,080 IR without Gaia; 42 Gaia without Roman). SIMBAD/VizieR unreachable (404): pending
+- [x] Web locator (`scripts/build_locator.py`, single HTML file; browser visual test still missing)
+- [ ] Deep-learning detector for crowded fields, compared to the baseline
+- [~] Triage: 1,218 color outliers listed; **human validation pending**
+- [x] Real MAST data (L3/L4) already in use; the `coadd.asdf` files (~500 MB each) still need to be downloaded if pixels are required

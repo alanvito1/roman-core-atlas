@@ -1,12 +1,12 @@
-"""STATUS: NAO CONVERGIU (ver docs/VALIDACAO.md, tentativas 4-6). Nao use sem checar o teste nulo.
+"""STATUS: DID NOT CONVERGE (see docs/VALIDATION.md, attempts 4-6). Do not use without checking the null test.
 
-Plate solve (quadro GALACTICO: o mosaico tem o plano da Via Lactea na horizontal, l crescendo p/ esquerda)
-do mosaico 12,5% (12188x13478, ~0,88"/px) contra o Gaia DR3 -> WCS + teste nulo.
+Plate solve (GALACTIC frame: the mosaic has the Milky Way plane horizontal, with l increasing to the left)
+of the 12.5% mosaic (12188x13478, ~0.88"/px) against Gaia DR3 -> WCS + null test.
 
-Reaproveita tangent/coarse_search/refine de plate_solve.py. A diferenca: estrelas aqui sao resolvidas, entao
-detectamos maximos locais da luminancia suavizada (por tiles) e usamos so as mais brilhantes para a busca grossa;
-o refinamento usa um corte mais fundo. Saidas em outputs/plate_hires/.
-Uso: python scripts/plate_solve_hires.py [--nbright 6000] [--gmax-coarse 12.5] [--gmax-refine 15]
+Reuses tangent/coarse_search/refine from plate_solve.py. The difference: stars here are resolved, so we
+detect local maxima of the smoothed luminance (per tile) and use only the brightest for the coarse search;
+the refinement uses a deeper cut. Outputs in outputs/plate_hires/.
+Usage: python scripts/plate_solve_hires.py [--nbright 6000] [--gmax-coarse 12.5] [--gmax-refine 15]
 """
 import argparse, json, os, sys, time
 import numpy as np, pandas as pd
@@ -18,18 +18,18 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(__file__))
 import plate_solve  # noqa: E402
 from plate_solve import coarse_search, refine  # noqa: E402
-L0, B0 = 359.9442, -0.0462  # Sgr A* em coordenadas galacticas
+L0, B0 = 359.9442, -0.0462  # Sgr A* in galactic coordinates
 
 
 def gtangent(l, b, l0=L0, b0=B0):
-    """Projecao gnomonica galactica -> (xi, eta) em arcsec (xi = +l, eta = +b)."""
+    """Galactic gnomonic projection -> (xi, eta) in arcsec (xi = +l, eta = +b)."""
     l, b, l0, b0 = map(np.radians, (l, b, l0, b0)); dl = ((l - l0 + np.pi) % (2 * np.pi)) - np.pi
     c = np.sin(b0) * np.sin(b) + np.cos(b0) * np.cos(b) * np.cos(dl)
     return (np.degrees(np.cos(b) * np.sin(dl) / c) * 3600,
             np.degrees((np.cos(b0) * np.sin(b) - np.sin(b0) * np.cos(b) * np.cos(dl)) / c) * 3600)
 
 
-plate_solve.tangent = gtangent  # refine() usa a projecao do modulo; aqui o quadro e galactico
+plate_solve.tangent = gtangent  # refine() uses the module projection; here the frame is galactic
 tangent = gtangent
 Image.MAX_IMAGE_PIXELS = None
 SRC = "data/galactic_center_125/mosaic_12p5.jpg"
@@ -62,7 +62,7 @@ def detect(max_n=60000):
                 if y0 <= gy < y0 + T and x0 <= gx < x0 + T:
                     rows.append((gx, gy, sm[y, x], con[y, x]))
     df = pd.DataFrame(rows, columns=["x_centroid", "y_centroid", "peak", "contrast"])
-    # descarta bordas do mosaico (area preta): exige vizinhanca valida
+    # discard mosaic borders (black area): require a valid neighborhood
     valid = ndi.binary_erosion(ndi.binary_fill_holes(ndi.binary_opening(lum > 6, iterations=2)), iterations=40)
     inside = valid[df.y_centroid.astype(int), df.x_centroid.astype(int)]
     df = df[inside].sort_values("contrast", ascending=False).head(max_n).reset_index(drop=True)
@@ -82,17 +82,17 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
     det = detect(); h, w = 13478, 12188
-    print(f"deteccoes: {len(det)} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"detections: {len(det)} ({time.time()-t0:.0f}s)", flush=True)
     g = pd.read_csv(GAIA)
     gc = SkyCoord(g.ra.to_numpy() * u.deg, g.dec.to_numpy() * u.deg).galactic
-    g["ra"], g["dec"] = gc.l.deg, gc.b.deg  # a partir daqui "ra/dec" = l/b
+    g["ra"], g["dec"] = gc.l.deg, gc.b.deg  # from here on "ra/dec" = l/b
     top = det.head(a.nbright).reset_index(drop=True)
     gb = g[g.phot_g_mean_mag < a.gmax_coarse]
-    print(f"coarse: {len(top)} deteccoes x {len(gb)} Gaia G<{a.gmax_coarse}", flush=True)
+    print(f"coarse: {len(top)} detections x {len(gb)} Gaia G<{a.gmax_coarse}", flush=True)
     xi, eta = tangent(gb.ra.to_numpy(), gb.dec.to_numpy())
     z, best = coarse_search(top, xi, eta, (h, w), B=80, scales=np.arange(a.scale_range[0], a.scale_range[1], 0.004),
                             thetas=np.arange(-a.theta_max, a.theta_max, a.theta_step))
-    print(f"busca grossa: z={z:.1f} {best} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"coarse search: z={z:.1f} {best} ({time.time()-t0:.0f}s)", flush=True)
     gr = g[g.phot_g_mean_mag < a.gmax_refine].reset_index(drop=True)
     last = None
     for r in refine(top, gr.ra.to_numpy(), gr.dec.to_numpy(), best["parity"], best["theta"], best["scale"],
@@ -109,7 +109,7 @@ def main():
     real = nmatch(Pg)
     nulls = [nmatch(Pg + rng.uniform(300, 1200, 2) * rng.choice([-1, 1], 2)) for _ in range(60)]
     sig = (real - np.mean(nulls)) / max(np.std(nulls), 1)
-    print(f"casamentos reais={real}  nulo={np.mean(nulls):.0f}+-{np.std(nulls):.0f}  significancia={sig:.1f} sigma", flush=True)
+    print(f"real matches={real}  null={np.mean(nulls):.0f}+-{np.std(nulls):.0f}  significance={sig:.1f} sigma", flush=True)
     sc = 1 / np.sqrt(abs(np.linalg.det(A))); cd = np.linalg.inv(A) / 3600.0
     wcs = dict(crval1=L0, crval2=B0, crpix1=float(t[0] + 1), crpix2=float(t[1] + 1),
                cd1_1=float(cd[0, 0]), cd1_2=float(cd[0, 1]), cd2_1=float(cd[1, 0]), cd2_2=float(cd[1, 1]),

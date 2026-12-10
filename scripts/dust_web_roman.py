@@ -1,8 +1,8 @@
-"""Extracao de filamentos de poeira (Frangi + histerese + esqueleto, mesma receita de dust_web.py) nos dados do Roman
-com WCS: (A) campo de densidade de fontes F158 e (B) campo de avermelhamento (cor F158-F213), em celulas de --cell arcsec.
-Compara com controles: (1) Poisson sobre densidade suave (sem filamentos) e (2) surrogados de fase aleatoria do proprio
-campo (mesmo espectro de potencia). Mede esqueleto, componentes, juncoes/1000 px e orientacao relativa ao plano galactico
-(eixo x do quadro l,b). Saidas: outputs/dust_roman/*.csv, docs/img/dust_web_roman.png. Uso: python scripts/dust_web_roman.py
+"""Dust filament extraction (Frangi + hysteresis + skeleton, same recipe as dust_web.py) on the Roman data
+with WCS: (A) F158 source density field and (B) reddening field (F158-F213 color), in cells of --cell arcsec.
+Compares against controls: (1) Poisson over a smooth density (no filaments) and (2) random-phase surrogates of the
+field itself (same power spectrum). Measures skeleton, components, junctions/1000 px and orientation relative to the
+Galactic plane (x axis of the l,b frame). Outputs: outputs/dust_roman/*.csv, docs/img/dust_web_roman.png. Usage: python scripts/dust_web_roman.py
 """
 import argparse, os
 import numpy as np, pandas as pd
@@ -15,7 +15,7 @@ from register_jpg import gtan
 OUT = "outputs/dust_roman"
 
 
-def norm_blur(x, m, s):  # passa-baixa com mascara (convolucao normalizada)
+def norm_blur(x, m, s):  # masked low-pass (normalized convolution)
     return ndi.gaussian_filter(np.where(m, x, 0.0), s) / np.maximum(ndi.gaussian_filter(m.astype(float), s), 1e-3)
 
 
@@ -35,12 +35,12 @@ def fields(cell, min_col, maxmag):
 
 
 def make_D(kind, C, Cc, Sc, valid0, sm):
-    if kind == "densidade":
-        L = np.log(ndi.gaussian_filter(C, sm) + 0.5); D = -(L - norm_blur(L, valid0, 20))  # poeira = positivo
+    if kind == "density":
+        L = np.log(ndi.gaussian_filter(C, sm) + 0.5); D = -(L - norm_blur(L, valid0, 20))  # dust = positive
     else:
         num, den = ndi.gaussian_filter(Sc, 2 * sm), ndi.gaussian_filter(Cc, 2 * sm)
         col = np.where(den > 1.0, num / np.maximum(den, 1e-6), np.nan); m = valid0 & np.isfinite(col)
-        col = np.where(m, col, 0); D = col - norm_blur(col, m, 20)  # poeira = mais vermelho = positivo
+        col = np.where(m, col, 0); D = col - norm_blur(col, m, 20)  # dust = redder = positive
         valid0 = m
     return np.where(valid0, D, 0.0), valid0
 
@@ -71,16 +71,16 @@ def main():
     ap.add_argument("--maxmag", type=float, default=19.5)
     a = ap.parse_args(); os.makedirs(OUT, exist_ok=True); os.makedirs("docs/img", exist_ok=True)
     C, Cc, Sc, valid0 = fields(a.cell, 5, a.maxmag); rng = np.random.default_rng(0); res = []; panels = {}
-    for kind, sm, erode in (("densidade", 1.0, 10), ("avermelhamento", 1.5, 10)):
+    for kind, sm, erode in (("density", 1.0, 10), ("reddening", 1.5, 10)):
         D, v0 = make_D(kind, C, Cc, Sc, valid0, sm)
         obs, skel, rd = web_stats(D, v0, erode); panels[kind] = (D, v0, skel)
-        print(f"\n[{kind}] celulas de {a.cell:.0f}\": area valida {obs['valid_px']} px | esqueleto {obs['skel_px']} px | comps>=25: {obs['comps_ge']} | "
-              f"mais longo {obs['longest']} px | juncoes/1000 px {obs['junc_per_1000_skel']:.1f} | chi2 orientacao {obs['orient_chi2']:.0f} (8 gl) | frac<30° do plano {obs['frac_near_plane']:.2f}")
-        for ctrl in ("fase_aleatoria", "poisson_suave"):
+        print(f"\n[{kind}] cells of {a.cell:.0f}\": valid area {obs['valid_px']} px | skeleton {obs['skel_px']} px | comps>=25: {obs['comps_ge']} | "
+              f"longest {obs['longest']} px | junctions/1000 px {obs['junc_per_1000_skel']:.1f} | orientation chi2 {obs['orient_chi2']:.0f} (8 dof) | frac<30° of plane {obs['frac_near_plane']:.2f}")
+        for ctrl in ("random_phase", "smooth_poisson"):
             S = []
             for _ in range(a.nsur):
-                if ctrl == "fase_aleatoria": Ds = surrogate(D, v0, rng)
-                elif kind == "densidade":
+                if ctrl == "random_phase": Ds = surrogate(D, v0, rng)
+                elif kind == "density":
                     lam = np.maximum(norm_blur(C, valid0, 15), 0); Ds, _ = make_D(kind, rng.poisson(lam).astype(float), Cc, Sc, valid0, sm)
                 else:
                     lam = np.maximum(norm_blur(Cc, valid0, 15), 0); cm = norm_blur(Sc / np.maximum(Cc, 1), valid0 & (Cc > 0), 15)
@@ -89,12 +89,12 @@ def main():
             S = pd.DataFrame(S)
             for k in ("skel_per_1000_valid", "comps_ge", "longest", "junc_per_1000_skel", "orient_chi2", "frac_near_plane"):
                 z = (obs[k] - S[k].mean()) / max(S[k].std(), 1e-9)
-                res.append(dict(campo=kind, controle=ctrl, metrica=k, obs=round(obs[k], 3), nulo_medio=round(S[k].mean(), 3), nulo_dp=round(S[k].std(), 3), z=round(z, 1)))
+                res.append(dict(field=kind, control=ctrl, metric=k, obs=round(obs[k], 3), null_mean=round(S[k].mean(), 3), null_sd=round(S[k].std(), 3), z=round(z, 1)))
     r = pd.DataFrame(res); r.to_csv(f"{OUT}/dust_roman_vs_controls.csv", index=False); print("\n", r.to_string(index=False))
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
     fig, ax = plt.subplots(1, 2, figsize=(12, 6))
     for A_, (k, (D, v0, skel)) in zip(ax, panels.items()):
-        A_.imshow(np.where(v0, D, np.nan), origin="lower", cmap="gray_r"); ys, xs = np.where(skel); A_.scatter(xs, ys, s=1.5, c="cyan"); A_.set_title(f"{k}: filamentos (ciano)"); A_.axis("off")
+        A_.imshow(np.where(v0, D, np.nan), origin="lower", cmap="gray_r"); ys, xs = np.where(skel); A_.scatter(xs, ys, s=1.5, c="cyan"); A_.set_title(f"{k}: filaments (cyan)"); A_.axis("off")
     fig.tight_layout(); fig.savefig("docs/img/dust_web_roman.png", dpi=90)
 
 

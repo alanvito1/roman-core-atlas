@@ -1,12 +1,12 @@
-"""STATUS: NAO CONVERGIU (ver docs/VALIDACAO.md, tentativas 4-6). Nao use sem checar o teste nulo.
+"""STATUS: DID NOT CONVERGE (see docs/VALIDATION.md, attempts 4-6). Do not use without checking the null test.
 
-Plate solve por votacao de pares (sem supor orientacao) usando estrelas AZUIS/brancas de primeiro plano.
+Plate solve by pair voting (without assuming an orientation) using blue/white foreground stars.
 
-Por que: no render, o brilho das estrelas laranja do bojo nao tem relacao com a magnitude G do Gaia (muito
-avermelhadas). Estrelas azuis/brancas (pouco avermelhadas) sao brilhantes nos dois. Pares de estrelas de cada lado
-votam em (paridade, rotacao, escala); depois o deslocamento e votado e refinado. Teste nulo no final.
-Uso: python scripts/plate_solve_pairs.py [--nmax 1500] [--dmin 300 --dmax 1000]
-Saidas: outputs/plate_hires/blue_detections.csv, pairs_report.json
+Why: in the render, the brightness of the orange bulge stars has no relation to the Gaia G magnitude (heavily
+reddened). Blue/white stars (little reddening) are bright in both. Star pairs on each side vote on
+(parity, rotation, scale); then the shift is voted on and refined. Null test at the end.
+Usage: python scripts/plate_solve_pairs.py [--nmax 1500] [--dmin 300 --dmax 1000]
+Outputs: outputs/plate_hires/blue_detections.csv, pairs_report.json
 """
 import argparse, json, os, sys, time
 import numpy as np, pandas as pd
@@ -62,19 +62,19 @@ def pairs(xy, dmin, dmax):
 
 
 def vote(img_xy, gaia_xy, dmin, dmax, s_lo, s_hi):
-    """gaia_xy em arcsec (xi, eta); img_xy em px (y para baixo). Retorna histograma (paridade, theta, escala)."""
+    """gaia_xy in arcsec (xi, eta); img_xy in px (y down). Returns histogram (parity, theta, scale)."""
     Pi, vi, di = pairs(img_xy, dmin, dmax)
     Pg, vg, dg = pairs(gaia_xy, dmin * s_lo, dmax * s_hi)
     order = np.argsort(dg); dg_s = dg[order]
     th_edges = np.arange(-180, 180.01, 0.25); s_edges = np.arange(s_lo, s_hi + 1e-9, 0.004)
     H = {1: np.zeros((len(th_edges) - 1, len(s_edges) - 1)), -1: np.zeros((len(th_edges) - 1, len(s_edges) - 1))}
-    ang_i = np.degrees(np.arctan2(-vi[:, 1], vi[:, 0]))  # y para cima
+    ang_i = np.degrees(np.arctan2(-vi[:, 1], vi[:, 0]))  # y up
     for k in range(len(di)):
         lo = np.searchsorted(dg_s, di[k] * s_lo); hi = np.searchsorted(dg_s, di[k] * s_hi)
         if hi <= lo:
             continue
         sel = order[lo:hi]; s = dg[sel] / di[k]
-        for par in (1, -1):  # paridade: espelha xi
+        for par in (1, -1):  # parity: mirror xi
             ang_g = np.degrees(np.arctan2(vg[sel, 1], par * vg[sel, 0]))
             th = (ang_g - ang_i[k] + 180) % 360 - 180
             hh, _, _ = np.histogram2d(th, s, bins=(th_edges, s_edges)); H[par] += hh
@@ -92,26 +92,26 @@ def main():
     a = ap.parse_args()
     os.makedirs(OUT, exist_ok=True); t0 = time.time()
     det = detect_blue().sort_values("lum", ascending=False).head(a.nmax).reset_index(drop=True)
-    print(f"estrelas azuis detectadas: usando {len(det)} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"blue stars detected: using {len(det)} ({time.time()-t0:.0f}s)", flush=True)
     g = pd.read_csv(GAIA)
     gg = g[(g.phot_g_mean_mag < a.gmax) & (g.bp_rp < a.bprp_max)].reset_index(drop=True)
     gc = SkyCoord(gg.ra.to_numpy() * u.deg, gg.dec.to_numpy() * u.deg).galactic
     xi, eta = gtangent(gc.l.deg, gc.b.deg)
-    # limita o Gaia a uma area compativel com o mosaico (~3,4 x 3,4 graus, folga)
+    # limit Gaia to an area compatible with the mosaic (~3.4 x 3.4 degrees, with margin)
     m = (np.abs(xi) < 1.9 * 3600) & (np.abs(eta) < 1.9 * 3600)
-    gxy = np.column_stack([xi[m], eta[m]]); print(f"gaia azul no campo: {len(gxy)}", flush=True)
+    gxy = np.column_stack([xi[m], eta[m]]); print(f"blue gaia in field: {len(gxy)}", flush=True)
     ixy = det[["x", "y"]].to_numpy()
     H, th_e, s_e = vote(ixy, gxy, a.dmin, a.dmax, *a.scale_range)
     for par, h in H.items():
         k = np.unravel_index(np.argmax(h), h.shape); z = (h[k] - h.mean()) / h.std()
-        print(f"paridade {par}: pico={h[k]:.0f} theta={th_e[k[0]]:.2f} escala={s_e[k[1]]:.3f} z={z:.1f}", flush=True)
+        print(f"parity {par}: peak={h[k]:.0f} theta={th_e[k[0]]:.2f} scale={s_e[k[1]]:.3f} z={z:.1f}", flush=True)
     best = max(H.items(), key=lambda kv: kv[1].max())
     par, h = best; k = np.unravel_index(np.argmax(h), h.shape)
     th = th_e[k[0]] + 0.125; sc = s_e[k[1]] + 0.002
     json.dump(dict(parity=par, theta=float(th), scale=float(sc), peak=float(h[k]), z=float((h[k] - h.mean()) / h.std()),
                    n_img=len(ixy), n_gaia=len(gxy)), open(f"{OUT}/pairs_report.json", "w"), indent=1)
     np.save(f"{OUT}/pairs_gaia_xy.npy", gxy)
-    print(f"melhor: paridade {par} theta={th:.2f} escala={sc:.4f} ({time.time()-t0:.0f}s)")
+    print(f"best: parity {par} theta={th:.2f} scale={sc:.4f} ({time.time()-t0:.0f}s)")
 
 
 if __name__ == "__main__":

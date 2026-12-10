@@ -69,4 +69,4 @@ def test_detector_recovers_isolated_stars():
     g = cp.inject(g, pts, 120.0)
     det, _, _ = bd.detect(g, np.ones_like(g, bool), 5.0, [3.0])
     assert cp.match_frac(det[["x_centroid", "y_centroid"]].to_numpy(), pts, 2.0) >= 0.9
-    assert len(det) < 1.2 * len(pts)  # sem enxurrada de falsos positivos
+    assert len(det) < 1.2 * len(pts)  # no flood of false positives

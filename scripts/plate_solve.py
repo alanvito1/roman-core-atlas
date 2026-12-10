@@ -1,14 +1,14 @@
-"""STATUS: NAO CONVERGIU no mosaico JPG de 3617x4000 (ver docs/VALIDACAO.md). Nao use o WCS gerado sem checar a
-significancia do teste nulo impressa no final (>~8 sigma e escala/deslocamento longe das bordas da busca).
+"""STATUS: DID NOT CONVERGE on the 3617x4000 JPG mosaic (see docs/VALIDATION.md). Do not use the generated WCS without
+checking the null-test significance printed at the end (>~8 sigma, and scale/shift far from the search-range edges).
 
-Plate solve do mosaico JPG (3617x4000) contra o Gaia DR3 -> WCS aproximado + catalogo com RA/Dec.
+Plate solve of the JPG mosaic (3617x4000) against Gaia DR3 -> approximate WCS + catalog with RA/Dec.
 
-Ideia: as imagens publicas nao tem WCS. Sabemos centro (RA/Dec) e escala ~2,97"/px (0,11"/px * 26,96).
-1) detecta estrelas no mosaico; 2) busca por correlacao FFT sobre (paridade, rotacao, escala, deslocamento)
-entre grade de estrelas detectadas e grade de estrelas Gaia projetadas; 3) refina com ajuste afim iterativo
-(pares mutuamente mais proximos, sigma-clipping); 4) valida com teste nulo (Gaia deslocado).
-Saidas (outputs/plate/): detections.csv, wcs.json, wcs.hdr, matches.csv, solve_report.json
-Uso: python scripts/plate_solve.py [--ntop 4000]
+Idea: the public images have no WCS. We know the center (RA/Dec) and scale ~2.97"/px (0.11"/px * 26.96).
+1) detect stars in the mosaic; 2) FFT correlation search over (parity, rotation, scale, shift) between a grid of
+detected stars and a grid of projected Gaia stars; 3) refine with an iterative affine fit (mutually nearest pairs,
+sigma-clipping); 4) validate with a null test (shifted Gaia).
+Outputs (outputs/plate/): detections.csv, wcs.json, wcs.hdr, matches.csv, solve_report.json
+Usage: python scripts/plate_solve.py [--ntop 4000]
 """
 import argparse, json, os, time
 import numpy as np, pandas as pd
@@ -23,7 +23,7 @@ RA0, DEC0 = 266.41683, -29.00781
 
 
 def tangent(ra, dec, ra0=RA0, dec0=DEC0):
-    """Projecao gnomonica -> (xi, eta) em arcsec (xi = leste, eta = norte)."""
+    """Gnomonic projection -> (xi, eta) in arcsec (xi = east, eta = north)."""
     r, d, r0, d0 = map(np.radians, (ra, dec, ra0, dec0))
     c = np.sin(d0) * np.sin(d) + np.cos(d0) * np.cos(d) * np.cos(r - r0)
     xi = np.cos(d) * np.sin(r - r0) / c
@@ -63,23 +63,23 @@ def coarse_search(det, gaia_xi, gaia_eta, shape, B=24, scales=None, thetas=None)
     for par in (1, -1):
         for th in np.radians(thetas):
             c, s_ = np.cos(th), np.sin(th)
-            u = par * gaia_xi * c - gaia_eta * s_   # rotacao (+ paridade) em arcsec
+            u = par * gaia_xi * c - gaia_eta * s_   # rotation (+ parity) in arcsec
             v = par * gaia_xi * s_ + gaia_eta * c
             for sc in scales:
                 px = cx + u / sc; py = cy - v / sc
                 m = (px >= -w * .6) & (px < w * 1.6) & (py >= -h * .6) & (py < h * 1.6)
-                # grade maior (com folga) para permitir deslocamento
+                # larger grid (with margin) to allow for shifts
                 gi = ((py[m] + h * .6) // B).astype(int) * (nx + int(1.2 * w / B) + 1) + ((px[m] + w * .6) // B).astype(int)
                 G = np.bincount(gi, minlength=(ny + int(1.2 * h / B) + 1) * (nx + int(1.2 * w / B) + 1)).reshape(
                     ny + int(1.2 * h / B) + 1, nx + int(1.2 * w / B) + 1).astype(float)
                 G = ndi.gaussian_filter(G, 0.8); G -= G.mean()
-                # correlacao cruzada via FFT (G e maior que D: zero-pad D)
+                # cross-correlation via FFT (G is larger than D: zero-pad D)
                 Dp = np.zeros_like(G); Dp[:ny, :nx] = D
                 C = np.fft.irfft2(np.fft.rfft2(G) * np.conj(np.fft.rfft2(Dp)), s=G.shape)
                 k = np.argmax(C); z = (C.flat[k] - C.mean()) / C.std()
                 if z > best[0]:
                     jy, jx = np.unravel_index(k, C.shape)
-                    # D(x) ~ G(x + shift): detecao em (x,y) corresponde a Gaia em x + jx*B - 0.6 w ...
+                    # D(x) ~ G(x + shift): detection at (x,y) corresponds to Gaia at x + jx*B - 0.6 w ...
                     best = (z, dict(parity=par, theta=float(np.degrees(th)), scale=float(sc), shift_x=float(jx * B - w * .6),
                                     shift_y=float(jy * B - h * .6)))
     return best
@@ -90,8 +90,8 @@ def refine(det, ra, dec, par, theta, scale, shx, shy, shape, tols=(16, 10, 6, 4,
     xi, eta = tangent(ra, dec)
     th = np.radians(theta); c, s_ = np.cos(th), np.sin(th)
     u = par * xi * c - eta * s_; v = par * xi * s_ + eta * c
-    # modelo inicial pix = center + [u/sc, -v/sc] - shift   (shift vem da correlacao: G(x+shift) ~ D(x))
-    A = np.array([[par * c, -s_], [-par * s_, -c]]) / scale   # pix = A @ [xi, eta] + t  (inclui flip de y)
+    # initial model pix = center + [u/sc, -v/sc] - shift   (shift comes from the correlation: G(x+shift) ~ D(x))
+    A = np.array([[par * c, -s_], [-par * s_, -c]]) / scale   # pix = A @ [xi, eta] + t  (includes y flip)
     t = np.array([w / 2 - shx, h / 2 - shy])
     dxy = det[["x_centroid", "y_centroid"]].to_numpy(); tree = cKDTree(dxy)
     for tol in tols:
@@ -100,7 +100,7 @@ def refine(det, ra, dec, par, theta, scale, shx, shy, shape, tols=(16, 10, 6, 4,
         d, j = tree.query(P[inside], distance_upper_bound=tol)
         idx = np.where(inside)[0]; ok = np.isfinite(d)
         gi, dj = idx[ok], j[ok]
-        # mutuamente mais proximos
+        # mutually nearest
         X = np.column_stack([xi[gi], eta[gi], np.ones(len(gi))])
         for _ in range(4):
             coef, *_ = np.linalg.lstsq(X, dxy[dj], rcond=None)
@@ -115,7 +115,7 @@ def refine(det, ra, dec, par, theta, scale, shx, shy, shape, tols=(16, 10, 6, 4,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--min-peak", type=float, default=190, help="so detecoes de alto contraste (estrelas isoladas reais)")
+    ap.add_argument("--min-peak", type=float, default=190, help="only high-contrast detections (real isolated stars)")
     ap.add_argument("--scale-range", type=float, nargs=2, default=[2.8, 3.5])
     ap.add_argument("--gmax-refine", type=float, default=16.0)
     ap.add_argument("--gmax-coarse", type=float, default=15.5)
@@ -123,14 +123,14 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
     det = detect_stars(); h, w = 4000, 3617
-    print(f"deteccoes: {len(det)} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"detections: {len(det)} ({time.time()-t0:.0f}s)", flush=True)
     g = pd.read_csv(GAIA); print("gaia:", len(g), flush=True)
     top = det[det.peak >= a.min_peak].reset_index(drop=True)
-    print("detecoes de alto contraste:", len(top), flush=True)
+    print("high-contrast detections:", len(top), flush=True)
     gb = g[g.phot_g_mean_mag < a.gmax_coarse]
     xi, eta = tangent(gb.ra.to_numpy(), gb.dec.to_numpy())
     z, best = coarse_search(top, xi, eta, (h, w), scales=np.arange(a.scale_range[0], a.scale_range[1], 0.02))
-    print(f"busca grossa: z={z:.1f} {best} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"coarse search: z={z:.1f} {best} ({time.time()-t0:.0f}s)", flush=True)
     last = None
     gr = g[g.phot_g_mean_mag < a.gmax_refine].reset_index(drop=True)
     for r in refine(top, gr.ra.to_numpy(), gr.dec.to_numpy(), best["parity"], best["theta"], best["scale"],
@@ -138,7 +138,7 @@ def main():
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k in ("tol", "n_matched", "rms_px")}, flush=True)
         last = r
     A, t = last["A"], last["t"]
-    # teste nulo: desloca o Gaia (em pixels) por 100-400 px e conta casamentos na mesma tolerancia
+    # null test: shift Gaia (in pixels) by 100-400 px and count matches at the same tolerance
     xg, eg = tangent(gr.ra.to_numpy(), gr.dec.to_numpy()); Pg = (A @ np.vstack([xg, eg])).T + t
     tree = cKDTree(top[["x_centroid", "y_centroid"]].to_numpy()); rng = np.random.default_rng(0)
     def nmatch(P):
@@ -146,9 +146,9 @@ def main():
         return int(np.isfinite(tree.query(P[ins], distance_upper_bound=last["tol"])[0]).sum())
     real = nmatch(Pg)
     nulls = [nmatch(Pg + rng.uniform(100, 400, 2) * rng.choice([-1, 1], 2)) for _ in range(60)]
-    print(f"casamentos reais={real}  nulo={np.mean(nulls):.0f}+-{np.std(nulls):.0f}  significancia={(real-np.mean(nulls))/max(np.std(nulls),1):.1f} sigma", flush=True)
+    print(f"real matches={real}  null={np.mean(nulls):.0f}+-{np.std(nulls):.0f}  significance={(real-np.mean(nulls))/max(np.std(nulls),1):.1f} sigma", flush=True)
     det_sc = 1 / np.sqrt(abs(np.linalg.det(A)))
-    # WCS TAN: crpix = pixel de (RA0,DEC0) (1-based); cd = inv(A) em graus/pixel
+    # WCS TAN: crpix = pixel of (RA0,DEC0) (1-based); cd = inv(A) in degrees/pixel
     cd = np.linalg.inv(A) / 3600.0
     wcs = dict(crval1=RA0, crval2=DEC0, crpix1=float(t[0] + 1), crpix2=float(t[1] + 1),
                cd1_1=float(cd[0, 0]), cd1_2=float(cd[0, 1]), cd2_1=float(cd[1, 0]), cd2_2=float(cd[1, 1]),

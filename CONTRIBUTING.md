@@ -1,9 +1,9 @@
-# Contribuindo
+# Contributing
 
-Obrigado pelo interesse! Antes de abrir PR grande, abra uma issue descrevendo a ideia.
+Thanks for your interest! Before opening a large PR, open an issue describing the idea.
 
-- Reutilize ferramentas existentes (veja `docs/TOOLS.md`) antes de criar novas.
-- Resultados científicos precisam de método reproduzível (script ou notebook) e de comparação com um baseline.
-- Não commite imagens/dados pesados; use `scripts/download_images.py`.
-- Seja claro sobre incerteza: marque candidatos como "candidato" até validação independente.
-- Respeite as diretrizes de uso de mídia da NASA e dê o crédito correto.
+- Reuse existing tools (see `docs/TOOLS.md`) before creating new ones.
+- Scientific results need a reproducible method (script or notebook) and a comparison with a baseline.
+- Do not commit images or large data files; use `scripts/download_images.py`.
+- Be clear about uncertainty: label candidates as "candidate" until independently validated.
+- Respect NASA's media usage guidelines and give the correct credit.

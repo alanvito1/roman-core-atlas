@@ -1,12 +1,12 @@
-"""Baseline de deteccao de fontes (photutils DAOStarFinder) nas imagens do Centro Galactico.
+"""Baseline source detection (photutils DAOStarFinder) on the Galactic Center images.
 
-ATENCAO: as imagens publicas sao renders (PNG/JPG, 8 bits, com stretch), nao dados fotometricos.
-Fluxos/"magnitudes" aqui sao em unidades de brilho do render; servem so para comparar metodos.
+WARNING: the public images are renders (PNG/JPG, 8-bit, stretched), not photometric data.
+Fluxes/"magnitudes" here are in render brightness units; they are only useful for comparing methods.
 
-Uso:
+Usage:
   python scripts/baseline_detect.py --images star-forming_region2 planetary_nebula1 ...
   python scripts/baseline_detect.py --all [--sigma 5] [--fwhm 3.0]
-Saidas em outputs/baseline/: <nome>_sources.csv, <nome>_overlay.png, summary.csv
+Outputs in outputs/baseline/: <nome>_sources.csv, <nome>_overlay.png, summary.csv
 """
 import argparse, os, time
 import numpy as np
@@ -28,13 +28,13 @@ def load_gray(path):
     rgba = im.convert("RGBA")
     a = np.asarray(rgba, dtype=np.float32)
     valid = a[..., 3] > 0
-    gray = a[..., :3].mean(axis=2)  # luminancia simples dos canais do render
+    gray = a[..., :3].mean(axis=2)  # simple luminance from the render channels
     return gray, valid
 
 
 def detect(gray, valid, sigma, fwhms):
-    """DAOStarFinder em varias escalas (FWHM em px); fontes de escala maior substituem as menores
-    que caem dentro do seu raio. Necessario porque estrelas brilhantes/saturadas do render sao largas."""
+    """DAOStarFinder at several scales (FWHM in px); larger-scale sources replace the smaller ones
+    that fall within their radius. Needed because bright/saturated stars in the render are wide."""
     from scipy.spatial import cKDTree
     box = max(32, min(gray.shape) // 16)
     bkg = Background2D(gray, (box, box), filter_size=(3, 3),
@@ -42,7 +42,7 @@ def detect(gray, valid, sigma, fwhms):
     sub = np.where(valid, gray - bkg.background, 0.0)
     _, _, std = sigma_clipped_stats(sub[valid], sigma=3.0)
     kept = pd.DataFrame()
-    for f in sorted(fwhms, reverse=True):  # grandes primeiro
+    for f in sorted(fwhms, reverse=True):  # largest first
         finder = DAOStarFinder(threshold=sigma * std, fwhm=f, sharpness_range=(0.2, 2.0),
                                roundness_range=(-0.9, 0.9))
         tab = finder(sub, mask=~valid)
@@ -61,8 +61,8 @@ def detect(gray, valid, sigma, fwhms):
 
 
 def add_bright_segments(gray, valid, kept, level=190.0, npix=40):
-    """Estrelas saturadas/espiculadas: segmentacao em limiar absoluto alto (render de 8 bits, 0-255)
-    sobre a imagem suavizada. O desvio-padrao local nao serve aqui: em campo lotado ele e inflado."""
+    """Saturated/spiked stars: segmentation at a high absolute threshold (8-bit render, 0-255)
+    on the smoothed image. The local standard deviation is not suitable here: in a crowded field it is inflated."""
     from scipy.ndimage import gaussian_filter
     from scipy.spatial import cKDTree
     from photutils.segmentation import SourceCatalog, deblend_sources, detect_sources

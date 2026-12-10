@@ -1,18 +1,18 @@
-# Ferramentas existentes a reutilizar
+# Existing tools to reuse
 
-Ver o que cada uma resolve antes de escrever código novo. (Links para a documentação oficial; confira versões antes de fixar dependências.)
+Check what each one solves before writing new code. (Links point to the official documentation; check versions before pinning dependencies.)
 
-| Necessidade | Ferramenta | Observação |
+| Need | Tool | Notes |
 |---|---|---|
-| Leitura de imagens, WCS, tabelas | [astropy](https://www.astropy.org) | base de tudo |
-| Detecção clássica | [photutils](https://photutils.readthedocs.io) (DAOStarFinder, segmentação, PSF photometry), [SEP](https://sep.readthedocs.io) (SExtractor em Python) | baseline rápido |
-| Pipeline oficial do Roman | [romancal](https://github.com/spacetelescope/romancal) | calibração e drizzle (reaproveita código do JWST) |
-| PSF do Roman | STPSF ([docs](https://roman-docs.stsci.edu/simulation-tools-handbook-home/stpsf-for-roman)), [PSFSim](https://arxiv.org/abs/2609.28821) | necessário p/ fotometria em campo lotado |
-| Fotometria lotada (em desenvolvimento) | ferramenta do programa liderado por E. Schlafly (STScI) | [descrição](https://science.nasa.gov/mission/roman-space-telescope/a-next-generation-crowded-field-stellar-photometry-tool-for-roman/); acompanhar |
-| Transientes em campo lotado | [Dazzle](https://arxiv.org/abs/2412.06905) | imagem-diferença p/ Roman |
-| Deep learning para detecção/deblending | [DeepDISC](https://arxiv.org/abs/2610.10986), [Astro-RetinaNet](https://arxiv.org/abs/2603.00473) | adaptar ao bulbo/centro |
-| Catálogos externos | [astroquery](https://astroquery.readthedocs.io) (Gaia, SIMBAD, VizieR, MAST) | cruzamento por posição |
-| Visualização web | Aladin Lite / HiPS; ideias em [Pixel Clarity](https://arxiv.org/abs/2612.13605) | base do localizador |
+| Reading images, WCS, tables | [astropy](https://www.astropy.org) | foundation for everything |
+| Classical detection | [photutils](https://photutils.readthedocs.io) (DAOStarFinder, segmentation, PSF photometry), [SEP](https://sep.readthedocs.io) (SExtractor in Python) | quick baseline |
+| Official Roman pipeline | [romancal](https://github.com/spacetelescope/romancal) | calibration and drizzle (reuses JWST code) |
+| Roman PSF | STPSF ([docs](https://roman-docs.stsci.edu/simulation-tools-handbook-home/stpsf-for-roman)), [PSFSim](https://arxiv.org/abs/2609.28821) | needed for crowded-field photometry |
+| Crowded-field photometry (in development) | tool from the program led by E. Schlafly (STScI) | [description](https://science.nasa.gov/mission/roman-space-telescope/a-next-generation-crowded-field-stellar-photometry-tool-for-roman/); keep an eye on it |
+| Transients in crowded fields | [Dazzle](https://arxiv.org/abs/2412.06905) | difference imaging for Roman |
+| Deep learning for detection/deblending | [DeepDISC](https://arxiv.org/abs/2610.10986), [Astro-RetinaNet](https://arxiv.org/abs/2603.00473) | adapt to the bulge/center |
+| External catalogs | [astroquery](https://astroquery.readthedocs.io) (Gaia, SIMBAD, VizieR, MAST) | positional cross-matching |
+| Web visualization | Aladin Lite / HiPS; ideas in [Pixel Clarity](https://arxiv.org/abs/2612.13605) | basis for the locator |
 
-## Foco do projeto (o que ainda não existe)
-Um fluxo ponta a ponta **específico do Centro Galáctico**: detecção em campo extremamente lotado + extinção/poeira + cruzamento multi-comprimento de onda + localizador pesquisável.
+## Project focus (what does not exist yet)
+An end-to-end workflow **specific to the Galactic Center**: detection in extremely crowded fields + extinction/dust + multi-wavelength cross-matching + a searchable locator.

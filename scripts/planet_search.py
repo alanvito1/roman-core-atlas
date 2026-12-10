@@ -1,19 +1,19 @@
-"""Buscador de candidatos a planetas por microlente gravitacional (curvas de luz).
+"""Search for planet candidates via gravitational microlensing (light curves).
 
-Planetas no bulbo galactico NAO aparecem em imagens estaticas: o Roman os detecta pelo
-Galactic Bulge Time Domain Survey (GBTDS) como anomalias curtas sobre uma curva de microlente
-de lente simples (PSPL). Este modulo:
-  1) ajusta um modelo PSPL (t0, u0, tE + fluxo da fonte e do blend);
-  2) varre os residuos procurando janelas curtas com excesso de chi2 (anomalia);
-  3) lista candidatos com significancia.
+Planets in the Galactic bulge do NOT show up in static images: Roman detects them through the
+Galactic Bulge Time Domain Survey (GBTDS) as short anomalies on a single-lens (PSPL)
+microlensing light curve. This module:
+  1) fits a PSPL model (t0, u0, tE + source and blend flux);
+  2) scans the residuals for short windows with a chi2 excess (anomaly);
+  3) lists candidates with their significance.
 
-Aviso: a anomalia sintetica do teste e um BRINQUEDO (bump gaussiano), nao uma lente binaria real.
-Para analise cientifica, refine os candidatos com um modelo de lente binaria
-(ex.: MulensModel, pyLIMA, VBBinaryLensing) antes de afirmar qualquer coisa.
+Warning: the synthetic anomaly in the test is a TOY (Gaussian bump), not a real binary lens.
+For scientific analysis, refine the candidates with a binary-lens model
+(e.g. MulensModel, pyLIMA, VBBinaryLensing) before claiming anything.
 
-Uso:
-  python scripts/planet_search.py --selftest            # valida com curvas sinteticas
-  python scripts/planet_search.py --csv curva.csv       # colunas: time,flux,err
+Usage:
+  python scripts/planet_search.py --selftest            # validate with synthetic curves
+  python scripts/planet_search.py --csv curve.csv       # columns: time,flux,err
 """
 import argparse
 import numpy as np
@@ -27,7 +27,7 @@ def pspl_mag(t, t0, u0, tE):
 
 
 def fit_pspl(t, f, e):
-    """Ajusta (t0,u0,tE); fluxos fonte/blend por minimos quadrados lineares. Varios chutes iniciais."""
+    """Fit (t0,u0,tE); source/blend fluxes by linear least squares. Several initial guesses."""
     def resid(p):
         A = pspl_mag(t, *p)
         M = np.vstack([A / e, 1 / e]).T
@@ -45,11 +45,11 @@ def fit_pspl(t, f, e):
             if best is None or s.cost < best.cost:
                 best = s
     r, coef = resid(best.x)
-    return best.x, coef, -r * 1.0  # r=(modelo-dados)/e -> sinal: (dados-modelo)/e
+    return best.x, coef, -r * 1.0  # r=(model-data)/e -> sign flipped: (data-model)/e
 
 
 def scan_anomalies(t, z, window_days=(0.1, 0.25, 0.5, 1.0), min_pts=5, dchi2_min=60.0):
-    """z = residuos normalizados. Janelas deslizantes; retorna candidatos (sem sobreposicao)."""
+    """z = normalized residuals. Sliding windows; returns candidates (non-overlapping)."""
     cands = []
     for w in window_days:
         j = 0
@@ -60,7 +60,7 @@ def scan_anomalies(t, z, window_days=(0.1, 0.25, 0.5, 1.0), min_pts=5, dchi2_min
             if n < min_pts:
                 continue
             seg = z[j:i + 1]
-            # excesso coerente: soma dos residuos de mesmo sinal (sensivel a bump/dip, imune a ruido branco)
+            # coherent excess: sum of same-sign residuals (sensitive to bump/dip, immune to white noise)
             s = abs(seg.sum()) / np.sqrt(n)
             if s ** 2 >= dchi2_min:
                 cands.append(dict(t_start=t[j], t_end=t[i], n=n, signif=round(float(s), 1),
@@ -87,8 +87,8 @@ def synth(rng, planet, cadence_min=15.0, span=72.0, amp_frac=None):
     t0, u0, tE = rng.uniform(25, 47), rng.uniform(0.02, 0.8), rng.uniform(8, 35)
     fs, fb = rng.uniform(0.2, 1.0), rng.uniform(0, 1.0)
     f = fs * pspl_mag(t, t0, u0, tE) + fb
-    e = np.full_like(t, 0.006 * (fs + fb))  # ~0.6% por ponto: caso otimista de fonte brilhante
-    if planet:  # anomalia curta perto do pico (brinquedo)
+    e = np.full_like(t, 0.006 * (fs + fb))  # ~0.6% per point: optimistic case of a bright source
+    if planet:  # short anomaly near the peak (toy)
         tp = t0 + rng.uniform(-1.5, 1.5) * tE * 0.5
         dur = rng.uniform(0.15, 0.6)
         amp = rng.choice([-1, 1]) * (amp_frac if amp_frac else rng.uniform(0.12, 0.6)) * fs
@@ -97,14 +97,14 @@ def synth(rng, planet, cadence_min=15.0, span=72.0, amp_frac=None):
 
 
 def selftest(n=20):
-    """Recuperacao vs amplitude da anomalia (fracao do fluxo da fonte; ruido ~0.6%) + falsos alarmes."""
+    """Recovery vs anomaly amplitude (fraction of source flux; noise ~0.6%) + false alarms."""
     rng = np.random.default_rng(1)
-    print("amplitude(%fonte)  recuperadas")
+    print("amplitude(%source)  recovered")
     for amp in (0.005, 0.01, 0.02, 0.05, 0.2):
         hit = sum(bool(search(*synth(rng, True, amp_frac=amp))["candidates"]) for _ in range(n))
         print(f"  {100*amp:5.1f}%          {hit}/{n}")
     fa = sum(bool(search(*synth(rng, False))["candidates"]) for _ in range(3 * n))
-    print(f"falsos alarmes em curvas PSPL puras: {fa}/{3*n}")
+    print(f"false alarms in pure PSPL curves: {fa}/{3*n}")
 
 
 def main():

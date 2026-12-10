@@ -1,5 +1,5 @@
-# NAO EXECUTE ainda: publica o repositorio como PUBLICO no GitHub (acao irreversivel na pratica).
-# Rode somente quando decidir lancar:  powershell -File scripts/publish.ps1
+# DO NOT RUN yet: publishes the repository as PUBLIC on GitHub (effectively irreversible).
+# Run only when you decide to launch:  powershell -File scripts/publish.ps1
 $ErrorActionPreference = "Stop"
 $name = "roman-core-atlas"
 gh repo create $name --public --source . --remote origin `

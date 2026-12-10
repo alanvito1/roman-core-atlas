@@ -1,8 +1,8 @@
-"""Busca artigos recentes no arXiv (janela de dias configuravel) e mede o tamanho dos PDFs.
+"""Fetch recent arXiv papers (configurable window in days) and measure PDF sizes.
 
-Uso:  python scripts/fetch_papers.py --days 90 --out research/papers.csv
-Gera um CSV com tema, id, data, titulo, categorias, tamanho do PDF (MB) e link.
-Somente biblioteca padrao. Respeita o limite do arXiv (1 requisicao / 3 s).
+Usage:  python scripts/fetch_papers.py --days 90 --out research/papers.csv
+Produces a CSV with topic, id, date, title, categories, PDF size (MB) and link.
+Standard library only. Respects the arXiv rate limit (1 request / 3 s).
 """
 import argparse, csv, datetime as dt, sys, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 NS = {"a": "http://www.w3.org/2005/Atom"}
 UA = {"User-Agent": "roman-galactic-center-research/0.1"}
 
-# tema -> consulta arXiv. Edite livremente.
+# topic -> arXiv query. Edit freely.
 TOPICS = {
     "roman-telescope": 'all:"Roman Space Telescope" OR all:"Nancy Grace Roman"',
     "galactic-center": 'all:"Galactic center" OR all:"Galactic Centre" OR all:"Galactic bulge"',
@@ -28,7 +28,7 @@ def fetch(url, method="GET", tries=3):
             return urllib.request.urlopen(req, timeout=60)
         except Exception as e:  # noqa
             if i == tries - 1:
-                print(f"  falhou {url}: {e}", file=sys.stderr)
+                print(f"  failed {url}: {e}", file=sys.stderr)
                 return None
             time.sleep(5)
 
@@ -42,10 +42,10 @@ def pdf_mb(arxiv_id):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=90)
-    ap.add_argument("--max", type=int, default=50, help="max por tema")
+    ap.add_argument("--max", type=int, default=50, help="max per topic")
     ap.add_argument("--out", default="research/papers.csv")
-    ap.add_argument("--only", help="so este tema")
-    ap.add_argument("--append", action="store_true", help="acrescenta ao CSV existente")
+    ap.add_argument("--only", help="only this topic")
+    ap.add_argument("--append", action="store_true", help="append to the existing CSV")
     a = ap.parse_args()
     end = dt.datetime.now(dt.timezone.utc)
     start = end - dt.timedelta(days=a.days)
@@ -75,7 +75,7 @@ def main():
                 "url": f"https://arxiv.org/abs/{aid}",
             })
             time.sleep(1)
-        print(f"{topic}: {sum(1 for x in rows if x['topic']==topic)} artigos")
+        print(f"{topic}: {sum(1 for x in rows if x['topic']==topic)} papers")
     import os
     new = a.append and os.path.exists(a.out)
     with open(a.out, "a" if new else "w", newline="", encoding="utf-8") as f:
@@ -84,7 +84,7 @@ def main():
             w.writeheader()
         w.writerows(rows)
     tot = sum(float(r["pdf_mb"] or 0) for r in rows)
-    print(f"{len(rows)} artigos, {tot:.1f} MB de PDFs -> {a.out}")
+    print(f"{len(rows)} papers, {tot:.1f} MB of PDFs -> {a.out}")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
-"""Baixa estrelas do Gaia DR3 em torno do Centro Galactico (cone). Saida: data/gaia/gaia_dr3_gc.csv
-O arquivo Gaia trunca consultas em 50000 linhas: dividimos recursivamente (dec, depois RA) quando bate o teto.
-Uso: python scripts/fetch_gaia.py [--radius 2.4] [--gmax 17]
+"""Download Gaia DR3 stars around the Galactic Center (cone). Output: data/gaia/gaia_dr3_gc.csv
+The Gaia archive truncates queries at 50000 rows: we split recursively (dec, then RA) when the cap is hit.
+Usage: python scripts/fetch_gaia.py [--radius 2.4] [--gmax 17]
 """
 import argparse, os, time
 import numpy as np, pandas as pd
@@ -28,7 +28,7 @@ def split(dlo, dhi, rlo, rhi, depth):
 
 
 def query(dlo, dhi, rlo, rhi, depth=0):
-    """Cache em disco por regiao (retomavel). Falha persistente => divide a regiao em duas."""
+    """Per-region disk cache (resumable). Persistent failure => split the region in two."""
     key = f"{dlo:.4f}_{dhi:.4f}_{rlo:.4f}_{rhi:.4f}_{a.gmax}"
     cache = os.path.join(os.path.dirname(a.out), "parts", key + ".csv")
     os.makedirs(os.path.dirname(cache), exist_ok=True)
@@ -39,16 +39,16 @@ FROM gaiadr3.gaia_source
 WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{a.ra},{a.dec},{a.radius}))
 AND dec >= {dlo} AND dec < {dhi} AND ra >= {rlo} AND ra < {rhi} AND phot_g_mean_mag < {a.gmax}"""
     t = None
-    for tent in range(3):
+    for attempt in range(3):
         try:
             t = Gaia.launch_job_async(q).get_results().to_pandas(); break
         except Exception as e:
-            print("falha", tent, str(e)[:50].replace(chr(10), " "), flush=True); time.sleep(5 * (tent + 1))
+            print("failure", attempt, str(e)[:50].replace(chr(10), " "), flush=True); time.sleep(5 * (attempt + 1))
     if t is None:
         if depth >= 8:
-            raise RuntimeError("consulta falhou mesmo dividida")
-        print(f"dividindo regiao apos falhas (depth {depth})", flush=True); split(dlo, dhi, rlo, rhi, depth); return
-    if len(t) >= CAP and depth < 8:  # truncado: divide
+            raise RuntimeError("query failed even after splitting")
+        print(f"splitting region after failures (depth {depth})", flush=True); split(dlo, dhi, rlo, rhi, depth); return
+    if len(t) >= CAP and depth < 8:  # truncated: split
         split(dlo, dhi, rlo, rhi, depth); return
     t.to_csv(cache, index=False); parts.append(t)
     print(f"dec {dlo:.2f}..{dhi:.2f} ra {rlo:.2f}..{rhi:.2f}: {len(t)}", flush=True)
@@ -59,4 +59,4 @@ for lo, hi in zip(edges[:-1], edges[1:]):
     query(lo, hi, a.ra - dra, a.ra + dra)
 t = pd.concat(parts, ignore_index=True).drop_duplicates("source_id")
 t.to_csv(a.out, index=False)
-print(len(t), "fontes ->", a.out, "| max por consulta:", max(len(p) for p in parts))
+print(len(t), "sources ->", a.out, "| max per query:", max(len(p) for p in parts))

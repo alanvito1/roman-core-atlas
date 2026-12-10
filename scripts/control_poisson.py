@@ -1,7 +1,7 @@
-"""Controle: campo sintetico com estrelas em posicoes Poisson (sem estrutura real), mesma janela,
-mesmo ruido e mesma funcao de luminosidade aproximada, passado pelo MESMO detector.
-O que sobra de 'estrutura' aqui (ex.: repulsao em poucos px) e artefato do detector, nao do ceu.
-Uso: python scripts/control_poisson.py --like star-forming_region2
+"""Control: synthetic field with stars at Poisson positions (no real structure), same window,
+same noise and approximately the same luminosity function, run through the SAME detector.
+Any leftover 'structure' here (e.g. repulsion at a few px) is a detector artifact, not the sky.
+Usage: python scripts/control_poisson.py --like star-forming_region2
 """
 import argparse, os, sys
 import numpy as np, pandas as pd
@@ -13,15 +13,15 @@ rng = np.random.default_rng(11)
 cat = pd.read_csv(f"{bd.OUT}/{a.like}_sources.csv")
 gray, valid = bd.load_gray(f"{bd.DATA}/{a.like}.png"); h, w = gray.shape
 n = len(cat)
-# campo de fundo suave + ruido com o desvio medido; amplitudes ~ lei de potencia (muitas fracas)
+# smooth background field + noise with the measured scatter; amplitudes ~ power law (many faint)
 bkg = float(np.median(gray))
 from scipy.ndimage import gaussian_filter
 noise = float(np.std(gray - gaussian_filter(gray, 8)))
 img = np.full((h, w), bkg, np.float32) + rng.normal(0, noise * 0.6, (h, w)).astype(np.float32)
-amps = 25 * (1 - rng.uniform(0, 1, int(n * 1.4))) ** (-1 / 1.2)  # Pareto, minimo 25
+amps = 25 * (1 - rng.uniform(0, 1, int(n * 1.4))) ** (-1 / 1.2)  # Pareto, minimum 25
 amps = np.minimum(amps, 200)
 pts = np.column_stack([rng.uniform(15, w - 15, len(amps)), rng.uniform(15, h - 15, len(amps))])
-# injecao em lote (mais rapida): soma gaussianas por estrela
+# batch injection (faster): sum Gaussians per star
 sig = 3.0 / 2.355; r = 6
 yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
 for (x, y), amp in zip(pts, amps):

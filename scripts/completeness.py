@@ -1,8 +1,8 @@
-"""Completude por injecao-recuperacao: injeta estrelas gaussianas sinteticas na luminancia do render,
-roda o detector do baseline e mede a fracao recuperada por amplitude.
+"""Injection-recovery completeness: injects synthetic Gaussian stars into the render luminance,
+runs the baseline detector and measures the recovered fraction by amplitude.
 
-Controle: fracao de posicoes aleatorias SEM injecao que casam com o catalogo original (acerto por acaso).
-Uso: python scripts/completeness.py --images planetary_nebula1 HerbigHaro --n 250
+Control: fraction of random positions WITHOUT injection that match the original catalog (chance matches).
+Usage: python scripts/completeness.py --images planetary_nebula1 HerbigHaro --n 250
 """
 import argparse, os, sys
 import numpy as np, pandas as pd
@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(__file__))
 import baseline_detect as bd
 
-AMPS = (10, 20, 35, 55, 80, 120, 170)  # pico adicionado (unidades do render 0-255)
+AMPS = (10, 20, 35, 55, 80, 120, 170)  # added peak (render units, 0-255)
 
 
 def inject(gray, xy, amp, fwhm=3.0):
@@ -40,7 +40,7 @@ def run(name, n, seed, tol=2.0, fwhm=3.0):
     bxy = base[["x_centroid", "y_centroid"]].to_numpy()
     rows = []
     for amp in AMPS:
-        # posicoes afastadas >= 25 px entre si e das bordas, para nao se misturarem entre si
+        # positions >= 25 px apart from each other and from the edges, so they do not blend together
         pts = []
         while len(pts) < n:
             p = (rng.uniform(15, w - 15), rng.uniform(15, h - 15))
@@ -50,8 +50,8 @@ def run(name, n, seed, tol=2.0, fwhm=3.0):
         det, _, _ = bd.detect(inject(gray, pts, amp, fwhm), valid, 5.0, [3.0, 6.0, 12.0, 24.0])
         dxy = det[["x_centroid", "y_centroid"]].to_numpy()
         rec = match_frac(dxy, pts, tol)
-        chance = match_frac(bxy, pts, tol)  # sem injecao: casa com estrela ja existente
-        # correcao: P(rec) = c + (1-c)*C  ->  C = (rec - c)/(1 - c)
+        chance = match_frac(bxy, pts, tol)  # without injection: matches an already existing star
+        # correction: P(rec) = c + (1-c)*C  ->  C = (rec - c)/(1 - c)
         corr = max(0.0, (rec - chance) / (1 - chance))
         rows.append(dict(image=name, amp=amp, injected=n, recovered_raw=round(rec, 3),
                          chance=round(chance, 3), completeness=round(corr, 3)))

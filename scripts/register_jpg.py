@@ -1,12 +1,12 @@
-"""STATUS: so localiza o retalho grosseiramente (ver docs/VALIDACAO.md); rotacao e escala NAO sao determinadas.
+"""STATUS: only roughly locates the patch (see docs/VALIDATION.md); rotation and scale are NOT determined.
 
-Registra o mosaico JPG 12,5% no catalogo Roman (que tem RA/Dec): onde esta o retalho de 4 skycells dentro do JPG?
+Registers the 12.5% JPG mosaic to the Roman catalog (which has RA/Dec): where is the 4-skycell patch inside the JPG?
 
-Metodo: raster da densidade de fontes F158 do catalogo (quadro galactico, disco de --radius arcmin) vs luminancia do JPG
-numa janela em torno de Sgr A*; correlacao cruzada normalizada COM MASCARA (FFT) sobre paridade x rotacao x escala.
-Ajuda de contexto: poeira (lanes escuras) aparece nos dois. Significancia = pico vs distribuicao do mapa de correlacao.
-Saida: outputs/register/register_report.json (afim pixel-JPG <- (xi,eta) arcsec galactico), register_ncc.png
-Uso: python scripts/register_jpg.py [--radius 4]
+Method: raster of the catalog F158 source density (galactic frame, disk of --radius arcmin) vs the JPG luminance
+in a window around Sgr A*; MASKED normalized cross-correlation (FFT) over parity x rotation x scale.
+Context hint: dust (dark lanes) appears in both. Significance = peak vs the distribution of the correlation map.
+Output: outputs/register/register_report.json (affine JPG-pixel <- galactic (xi,eta) arcsec), register_ncc.png
+Usage: python scripts/register_jpg.py [--radius 4]
 """
 import argparse, json, os, time
 import numpy as np, pandas as pd
@@ -16,7 +16,7 @@ from scipy.signal import fftconvolve
 Image.MAX_IMAGE_PIXELS = None
 SRC = "data/galactic_center_125/mosaic_12p5.jpg"
 OUT = "outputs/register"
-DS = 2  # downsample do JPG
+DS = 2  # JPG downsampling factor
 
 
 def gtan(l, b, l0, b0):
@@ -26,7 +26,7 @@ def gtan(l, b, l0, b0):
 
 
 def template(xi, eta, par, th, sc, R_arcsec, sigma_px=1.5, w=None):
-    """Raster da densidade de fontes; origem no centro. Retorna (T, M) com mascara de disco."""
+    """Raster of the source density; origin at the center. Returns (T, M) with a disk mask."""
     c, s_ = np.cos(np.radians(th)), np.sin(np.radians(th))
     u = par * xi * c - eta * s_; v = par * xi * s_ + eta * c
     pxs = DS * sc; R = int(np.ceil(R_arcsec / pxs)); n = 2 * R + 1
@@ -61,7 +61,7 @@ def main():
     im = Image.open(SRC).convert("L").crop((x0, y0, x0 + 2 * a.half, y0 + 2 * a.half))
     S = np.asarray(im, dtype=np.float32); S = S[:S.shape[0] // DS * DS, :S.shape[1] // DS * DS].reshape(S.shape[0] // DS, DS, S.shape[1] // DS, DS).mean((1, 3))
     S = np.log1p(ndi.gaussian_filter(S, 1.5))
-    print(f"catalogo: {len(xi)} fontes no disco | centro l={l0:.4f} b={b0:.4f} | busca {S.shape} ({time.time()-t0:.0f}s)", flush=True)
+    print(f"catalog: {len(xi)} sources in disk | center l={l0:.4f} b={b0:.4f} | search {S.shape} ({time.time()-t0:.0f}s)", flush=True)
     best = (-9, None); allres = []
     for par in (1, -1):
         for th in np.arange(-12, 12.1, 1.0):
@@ -73,7 +73,7 @@ def main():
     allres = pd.DataFrame(allres, columns=["par", "th", "sc", "ncc", "row", "col"]).sort_values("ncc", ascending=False)
     print(allres.head(8).round(3).to_string(), f"\n({time.time()-t0:.0f}s)", flush=True)
     r = best[1]; N = r["N"]
-    # refinamento fino em torno do melhor
+    # fine refinement around the best
     rb = (-9, None)
     for th in np.arange(r["th"] - 1, r["th"] + 1.01, 0.25):
         for sc in np.arange(r["sc"] - 0.015, r["sc"] + 0.0151, 0.005):
@@ -82,7 +82,7 @@ def main():
     r = rb[1]; N = r["N"]; k = r["k"]
     mask = np.ones_like(N, bool); mask[max(k[0] - 40, 0):k[0] + 40, max(k[1] - 40, 0):k[1] + 40] = False
     z = (N[k] - N[mask].mean()) / N[mask].std()
-    # centro do disco no JPG (pixels em resolucao total)
+    # disk center in the JPG (full-resolution pixels)
     cy = (k[0] + r["R"]) * DS + y0; cx = (k[1] + r["R"]) * DS + x0
     others = allres[(allres.par != r["par"]) | (abs(allres.th - r["th"]) > 3) | (abs(allres.sc - r["sc"]) > 0.03)]
     rep = dict(ncc_peak=float(N[k]), z_vs_map=float(z), best_other_hypothesis_ncc=float(others.ncc.max()), parity=r["par"], theta_deg=r["th"],
@@ -92,8 +92,8 @@ def main():
     T, M = template(xi, eta, r["par"], r["th"], r["sc"], R_as, w=wf)
     fig, ax = plt.subplots(1, 3, figsize=(15, 5)); ax[0].imshow(S, cmap="gray"); ax[0].set_title("JPG (log lum)")
     ax[0].plot(k[1] + r["R"], k[0] + r["R"], "r+", ms=15)
-    ax[1].imshow(N, cmap="viridis"); ax[1].set_title(f"NCC (pico {N[k]:.2f}, z={z:.1f})")
-    ax[2].imshow(T * M, cmap="gray"); ax[2].set_title("catálogo F158 (densidade)"); fig.tight_layout(); fig.savefig(f"{OUT}/register_ncc.png", dpi=80)
+    ax[1].imshow(N, cmap="viridis"); ax[1].set_title(f"NCC (peak {N[k]:.2f}, z={z:.1f})")
+    ax[2].imshow(T * M, cmap="gray"); ax[2].set_title("F158 catalog (density)"); fig.tight_layout(); fig.savefig(f"{OUT}/register_ncc.png", dpi=80)
 
 
 if __name__ == "__main__":
