@@ -56,6 +56,16 @@ Baixei do MAST os catálogos L4 e previews de F062, F087, F106, F129, F184 e F21
 107.585 fontes têm ≥4 dos 5 filtros do infravermelho próximo. Cores AB (mediana, p5–p95): F106−F158 = 4,8 (1,1–6,5); F158−F213 = 1,6 (0,6–2,8); F106−F213 = 6,4 (2,4–8,3). Cores tão vermelhas confirmam a extinção enorme na direção do centro; o azul (F062/F087) quase não detecta nada (só 3–6% das fontes F158).
 **Cuidados:** as magnitudes são `kron_abmag` do catálogo e os filtros têm exposições/profundidades diferentes (as medianas não são comparáveis entre si); a separação mediana de 12–26 mas indica casamentos reais, mas em densidade de 2.100 fontes/arcmin² ainda há casamentos falsos (~2% a 0,1″) em filtros com fontes muito mais numerosas que o F158. Não apliquei correção de extinção nem verifiquei a calibração fotométrica entre visitas.
 
+### Mapa de avermelhamento (`scripts/reddening_map.py`, figura em `docs/img/reddening_map.png`)
+Mediana das cores AB por célula de 12″ (63×62 células; estrelas não extensas, erro <0,1 mag, F158<19,5 para reduzir viés de censura; ≥12 estrelas por célula) em duas cores independentes: F158−F213 e F129−F184. Como não há avermelhamento absoluto sem cor intrínseca, o mapa é **relativo** (a cor intrínseca só desloca a escala).
+- F158−F213 por célula: mediana 1,52 mag (p5–p95: 1,20–1,93); o contraste vai de ~0,3 a 2,6 mag nas células mais extremas.
+- As duas cores concordam: Spearman **0,88** entre os mapas. A estrutura é avermelhamento real, não ruído, e há um máximo no centro do campo (região de Sgr A*).
+- **Lei de extincão:** a inclinação E(F129−F184)/E(F158−F213) vale 1,79 por total least squares (OLS 1,45, subestimada pelo ruído no eixo x), o que corresponde a **α≈2,3** em A_λ∝λ^−α usando comprimentos de onda de referência. É compatível com o intervalo da literatura para o Centro Galáctico (~2,0–2,3), mas é uma estimativa grosseira: usei λ de referência, sem integrar filtros, sem correção de efeito de banda larga sob forte extinção e sem checar a calibração fotométrica.
+- **Falhas e descartes:** a primeira versão usava F106−F158 e deu inclinação negativa (α sem sentido): F106 só detecta 46% das fontes (as menos avermelhadas), viés de censura. Foi trocada por F129−F184.
+- **`dust_ebv` do catálogo não serve:** vale 74–102 mag e Spearman ≈0 com a cor; provavelmente é um valor de mapa de poeira de grande escala saturado nessa direção. Ignorar.
+- Correlação com densidade de fontes: Spearman 0,07 (ou seja, o avermelhamento fino não explica a densidade em escala de 12″).
+**Pendente:** comparar com a teia de poeira do JPG (exige o WCS do JPG, que não temos; mas o MAST tem os `preview.png` georreferenciáveis dos skycells) e com mapas Herschel/Hi-GAL.
+
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
 - **Euclid Deep Bulge Survey**, 150 M de estrelas ([arXiv:2612.00156](https://arxiv.org/abs/2612.00156)): contagens e IMF no bulbo.
