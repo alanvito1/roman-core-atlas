@@ -16,8 +16,8 @@
 - [x] Reddening map (F158−F213 and F129−F184, α≈2.3); see docs/VALIDATION.md
 - [x] Filament extraction on Roman data (density and reddening) with controls: weak excess, no web (docs/ANALYSIS.md 3b)
 - [x] Release catalog (Parquet + CSV.gz) with ID, position, flux, uncertainty and `quality` (`docs/CATALOG.md`)
-- [x] Cross-match with Gaia and lists of sources without counterparts (6,080 IR without Gaia; 42 Gaia without Roman). SIMBAD/VizieR unreachable (404): pending
-- [x] Web locator (`scripts/build_locator.py`, single HTML file; browser visual test still missing)
-- [ ] Deep-learning detector for crowded fields, compared to the baseline
+- [x] Cross-match with Gaia (6,080 IR without Gaia; 42 Gaia without Roman) and with SIMBAD via the CfA mirror (the CDS host returns 404): 5,425 named objects in the patch, colour ladder OH/IR > Mira > LPV checks out, bright stars saturated (`docs/KNOWN_OBJECTS_AUDIT.md`). VizieR still unreachable
+- [x] Web locator (`scripts/build_locator.py`, single HTML file tracked in git; layer for the most regular clumps; JS syntax checked, browser visual test still missing)
+- [x] Deep-learning detector (U-Net, CPU) vs matched filter and DAOStarFinder on a held-out strip of one L2 exposure: wins in blends (77% vs 26% recall at S/N 10–20), loses for isolated faint stars; single exposure, detection only (`docs/DL_DETECTOR.md`)
 - [~] Triage: 1,218 color outliers listed; **human validation pending**
 - [x] Real MAST data (L3/L4) already in use; the `coadd.asdf` files (~500 MB each) still need to be downloaded if pixels are required

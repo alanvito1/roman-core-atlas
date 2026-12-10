@@ -2,7 +2,7 @@
 
 Features: pan/zoom, search (RA,Dec in degrees or sexagesimal; l,b; Roman id; Gaia source_id), click/hover showing all
 fields, color by F158 magnitude / F158-F213 color / Gaia counterpart, magnitude filters, screening layers
-(bright IR sources without Gaia, color outliers), exports the current view to CSV. Output: locator/index.html (gitignored; ~8 MB).
+(bright IR sources without Gaia, color outliers), exports the current view to CSV. Output: locator/index.html (tracked in git; ~16 MB).
 Usage: python scripts/build_locator.py
 """
 import json, os
@@ -18,7 +18,7 @@ input,select,button{background:#222836;color:#dde;border:1px solid #394055;borde
 <label>color by <select id="col"><option value="mag">F158 mag</option><option value="color">F158−F213</option><option value="gaia">Gaia</option></select></label>
 <label>F158 ≤ <input id="mmax" type="number" value="23" step="0.5" style="width:52px"></label>
 <label><input type="checkbox" id="l1"> bright IR without Gaia</label><label><input type="checkbox" id="l2"> color outliers</label>
-<label><input type="checkbox" id="gr" checked> grid</label><button id="csv">export view</button><span id="st"></span></div>
+<label><input type="checkbox" id="l3"> most regular clumps</label><select id="cj"><option value="">jump to clump…</option></select><label><input type="checkbox" id="gr" checked> grid</label><button id="csv">export view</button><span id="st"></span></div>
 <canvas id="c"></canvas><div id="info" hidden></div>
 <script>
 const D=__DATA__;const N=D.ra.length,ra0=D.ra0,de0=D.dec0,K=Math.cos(de0*Math.PI/180);
@@ -33,6 +33,7 @@ function draw(){cx.fillStyle='#0b0d12';cx.fillRect(0,0,W,H);const mode=col.value
   const r=Math.max(.6,Math.min(5,(23-m)*.25*Math.min(2,sc/1.5)));cx.fillStyle=c;cx.fillRect(px-r/2,py-r/2,r,r)}
  cx.lineWidth=1.5;if(l1)for(let i=0;i<N;i++)if(D.f[i]&1){const px=gx(X[i]),py=gy(Y[i]);if(px>0&&px<W&&py>0&&py<H){cx.strokeStyle='#fd0';cx.strokeRect(px-4,py-4,8,8)}}
  if(l2)for(let i=0;i<N;i++)if(D.f[i]&6){const px=gx(X[i]),py=gy(Y[i]);if(px>0&&px<W&&py>0&&py<H){cx.strokeStyle=(D.f[i]&2)?'#4af':'#f64';cx.beginPath();cx.arc(px,py,6,0,6.3);cx.stroke()}}
+ if(document.getElementById('l3').checked&&D.cl)for(const c of D.cl){const px=gx(-(c[0]-ra0)*K*3600),py=gy((c[1]-de0)*3600);if(px>-50&&px<W+50&&py>-50&&py<H+50){cx.strokeStyle='#f0f';cx.lineWidth=1.5;cx.beginPath();cx.arc(px,py,Math.max(10,c[2]*sc+8),0,6.3);cx.stroke();cx.fillStyle='#f0f';cx.fillText('#'+c[4],px+Math.max(10,c[2]*sc+8)+3,py)}}
  if(document.getElementById('gr').checked){cx.strokeStyle='#ffffff22';cx.fillStyle='#ffffff77';const step=sc>6?10:sc>2?30:120;for(let a=Math.ceil((ox-W/2/sc)/step)*step;a<ox+W/2/sc;a+=step){cx.beginPath();cx.moveTo(gx(a),0);cx.lineTo(gx(a),H);cx.stroke();cx.fillText((ra0-a/3600/K).toFixed(4)+'°',gx(a)+2,12)}
   for(let b=Math.ceil((oy-H/2/sc)/step)*step;b<oy+H/2/sc;b+=step){cx.beginPath();cx.moveTo(0,gy(b));cx.lineTo(W,gy(b));cx.stroke();cx.fillText((de0+b/3600).toFixed(4)+'°',2,gy(b)-2)}}
  cx.fillStyle='#fff';cx.fillRect(10,H-16,sc*60,3);cx.fillText("60″",10,H-20);st.textContent=n+' sources in view · '+(60/sc/60).toFixed(2)+'′/100px'}
@@ -52,7 +53,9 @@ document.getElementById('go').onclick=()=>{const q=document.getElementById('q').
   ox=-(a-ra0)*K*3600;oy=(b-de0)*3600;sc=8;draw()};
 document.getElementById('csv').onclick=()=>{let s='id,ra,dec,F158,col_F158_F213,gaia_source_id\n';for(let i=0;i<N;i++){const px=gx(X[i]),py=gy(Y[i]);if(px>=0&&px<=W&&py>=0&&py<=H&&D.m[i]<=+mmax.value)s+=`${D.id[i]},${D.ra[i]},${D.dec[i]},${D.m[i]},${D.c[i]>-90?D.c[i]:''},${D.gid[i]||''}\n`}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s]));a.download='view.csv';a.click()};
-for(const id of['col','mmax','l1','l2','gr'])document.getElementById(id).onchange=draw;rs();
+const cj=document.getElementById('cj');if(D.cl)for(const c of D.cl){const o=document.createElement('option');o.value=c[4];o.textContent='#'+c[4]+' · N='+c[3]+' · '+c[5]+' · p='+c[6];cj.appendChild(o)}
+cj.onchange=()=>{const c=D.cl.find(v=>v[4]==+cj.value);if(!c)return;document.getElementById('l3').checked=true;ox=-(c[0]-ra0)*K*3600;oy=(c[1]-de0)*3600;sc=Math.max(6,Math.min(40,120/Math.max(c[2],1)));info.hidden=false;info.textContent=['Clump #'+c[4]+'  N='+c[3]+'  radius '+c[2].toFixed(1)+'″','best pattern: '+c[5]+'  (p='+c[6]+')','NOT significant after correcting for the number of clumps tested:','consistent with random arrangements (docs/CLUMPS.md).'].join(String.fromCharCode(10));draw()};
+for(const id of['col','mmax','l1','l2','l3','gr'])document.getElementById(id).onchange=draw;rs();
 </script></body></html>"""
 
 
@@ -67,6 +70,9 @@ def main():
                 l=[round(v, 5) for v in d.l.where(d.l < 180, d.l - 360)], b=[round(v, 5) for v in d.b], m=nz(d.ab_f158, 2), c=nz(d.col_f158_f213, 2), c2=nz(d.col_f129_f184, 2),
                 s=[round(float(v), 1) for v in d.det_significance], q=d.quality.astype(int).tolist(), f=f.tolist(),
                 gid=[str(int(v)) if pd.notna(v) else "" for v in d.gaia_source_id], gG=nz(d.gaia_G, 2))
+    if os.path.exists("outputs/clumps/clumps.csv"):
+        cl = pd.read_csv("outputs/clumps/clumps.csv").head(20)
+        data["cl"] = [[round(float(r.ra), 6), round(float(r.dec), 6), round(float(r.radius_arcsec), 1), int(r.n), int(r["rank"]), r.best_pattern, round(float(r.p_clump), 4)] for _, r in cl.iterrows()]
     os.makedirs("locator", exist_ok=True)
     open("locator/index.html", "w", encoding="utf8").write(HTML.replace("__DATA__", json.dumps(data, separators=(",", ":"))))
     print(f"locator/index.html: {os.path.getsize('locator/index.html')/1e6:.1f} MB, {len(d)} sources")

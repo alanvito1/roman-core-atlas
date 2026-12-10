@@ -15,7 +15,7 @@ Instead of writing everything from scratch, the project **integrates** existing 
 ## Roadmap
 See [docs/ROADMAP.md](docs/ROADMAP.md). Summary:
 1. **Data**: download and document the public images (done; script below).
-2. **Detection**: classical baseline (photutils) already done, see [docs/BASELINE.md](docs/BASELINE.md) → PSF photometry → deep-learning detector for crowded fields.
+2. **Detection**: classical baseline (photutils) already done, see [docs/BASELINE.md](docs/BASELINE.md) → PSF photometry → deep-learning detector for crowded fields (first version: [docs/DL_DETECTOR.md](docs/DL_DETECTOR.md)).
    **Planets**: microlensing anomaly finder on light curves (`scripts/planet_search.py`); planets do not show up in static images.
 3. **Catalog**: source table with coordinates (WCS), fluxes and uncertainties, in astropy/FITS/Parquet format.
 4. **Cross-matching**: Gaia, SIMBAD, VizieR, Chandra, Euclid; flag new sources / sources without a counterpart.
@@ -32,6 +32,10 @@ The public images are **rendered JPG/PNG files**, not calibrated science data: t
 ## Analyses
 - [docs/ANALYSIS.md](docs/ANALYSIS.md): completeness, distances between stars (against a Poisson control), dust web, anomalies.
 - [docs/VALIDATION.md](docs/VALIDATION.md): comparison sources and the (limited) role of Lean.
+- [docs/KNOWN_OBJECTS_AUDIT.md](docs/KNOWN_OBJECTS_AUDIT.md): SIMBAD cross-match, colours of named classes, what can be wrong in the map.
+- [docs/CURIOSITIES.md](docs/CURIOSITIES.md): facts about the field tied to what we measured.
+- [docs/CLUMPS.md](docs/CLUMPS.md): are the small bright-star groups unnaturally regular? (no)
+- [docs/DL_DETECTOR.md](docs/DL_DETECTOR.md): deep-learning detector vs classical baselines.
 - Tests: `pytest tests`.
 
 ## Research
