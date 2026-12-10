@@ -4,7 +4,9 @@
 - [x] Coletar e selecionar literatura recente (`research/`)
 - [x] Baseline: detecção com photutils no mosaico e nos recortes (`docs/BASELINE.md`)
 - [x] Completude por injeção-recuperação e controle Poisson (`docs/ANALISE.md`)
-- [ ] Pureza e validação contra Gaia/HST: plate solve com centro RA 17:45:40,04 Dec −29:00:28,1 e escala ~3″/px (mosaico JPG)
+- [x] Baixar Gaia DR3 da região (`scripts/fetch_gaia.py`)
+- [ ] Plate solve: **falhou** no JPG de 3″/px (3 tentativas, ver `docs/VALIDACAO.md`); tentar a versão 12,5% (290 MB) ou FITS do MAST
+- [ ] Pureza e validação contra Gaia/HST (depende do plate solve)
 - [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
