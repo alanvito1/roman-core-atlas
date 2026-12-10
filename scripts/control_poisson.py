@@ -14,15 +14,13 @@ cat = pd.read_csv(f"{bd.OUT}/{a.like}_sources.csv")
 gray, valid = bd.load_gray(f"{bd.DATA}/{a.like}.png"); h, w = gray.shape
 n = len(cat)
 # campo de fundo suave + ruido com o desvio medido; amplitudes ~ lei de potencia (muitas fracas)
-bkg = float(np.median(gray)); noise = float(np.std(gray - bd.gaussian_filter(gray, 8))) if hasattr(bd, "gaussian_filter") else 15.0
+bkg = float(np.median(gray))
 from scipy.ndimage import gaussian_filter
 noise = float(np.std(gray - gaussian_filter(gray, 8)))
 img = np.full((h, w), bkg, np.float32) + rng.normal(0, noise * 0.6, (h, w)).astype(np.float32)
 amps = 25 * (1 - rng.uniform(0, 1, int(n * 1.4))) ** (-1 / 1.2)  # Pareto, minimo 25
 amps = np.minimum(amps, 200)
 pts = np.column_stack([rng.uniform(15, w - 15, len(amps)), rng.uniform(15, h - 15, len(amps))])
-for (x, y), amp in zip(pts, amps):
-    img = cp.inject(img, [(x, y)], amp) if False else img
 # injecao em lote (mais rapida): soma gaussianas por estrela
 sig = 3.0 / 2.355; r = 6
 yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
