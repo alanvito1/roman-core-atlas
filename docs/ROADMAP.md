@@ -9,7 +9,7 @@
 - [x] Validação astrométrica contra Gaia (42σ, ~30 mas, 1 skycell; 83–89% nos 4). Pureza do catálogo e HST: pendentes
 - [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
-- [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
+- [~] Dados reais do GBTDS (F146, 15 épocas): fotometria do catálogo público não é estável (3–5% intra-noite), 19 candidatas de excesso persistente NÃO confirmadas (`docs/VARIABILIDADE.md`). Microlente/planetas: faltam curvas densas, fotometria forçada em L2 e MulensModel
 - [x] Georreferenciar: resolvido com os catálogos L4 do MAST (ra/dec nativos); astrometria vs Gaia validada em 1 skycell (42σ, ~30 mas)
 - [x] Catálogo v0 F158 (4 skycells públicos, 169.560 fontes); demais filtros e skycells ainda não publicados no MAST
 - [x] Catálogo multi-filtro v1 (F062–F213 nos 4 skycells públicos; F146 série temporal não baixado)
