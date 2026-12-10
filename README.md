@@ -35,6 +35,7 @@ The public images are **rendered JPG/PNG files**, not calibrated science data: t
 - [docs/KNOWN_OBJECTS_AUDIT.md](docs/KNOWN_OBJECTS_AUDIT.md): SIMBAD cross-match, colours of named classes, what can be wrong in the map.
 - [docs/CURIOSITIES.md](docs/CURIOSITIES.md): facts about the field tied to what we measured.
 - [docs/CLUMPS.md](docs/CLUMPS.md): are the small bright-star groups unnaturally regular? (no)
+- [docs/LMC_CONTROL.md](docs/LMC_CONTROL.md): control field (LMC): astrometry, red clump, saturation.
 - [docs/DL_DETECTOR.md](docs/DL_DETECTOR.md): deep-learning detector vs classical baselines.
 - Tests: `pytest tests`.
 

@@ -21,3 +21,4 @@
 - [x] Deep-learning detector (U-Net, CPU) vs matched filter and DAOStarFinder on a held-out strip of one L2 exposure: wins in blends (77% vs 26% recall at S/N 10–20), loses for isolated faint stars; single exposure, detection only (`docs/DL_DETECTOR.md`)
 - [~] Triage: 1,218 color outliers listed; **human validation pending**
 - [x] Real MAST data (L3/L4) already in use; the `coadd.asdf` files (~500 MB each) still need to be downloaded if pixels are required
+- [~] Control fields in MAST: **LMC done with one L4 visit per skycell/filter** (astrometry ~12 mas vs Gaia, red clump within ~0.2 mag, same saturation knee as the GC: `docs/LMC_CONTROL.md`). Still open: LMC time series (program 1018/1006 has many visits), Orion/Trapezium (1083), Fornax A (1060), Abell 3128 (1061). **Carina: nothing public** (checked with `MastMissions("roman").query_region`, Dec 2026)
