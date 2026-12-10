@@ -42,5 +42,8 @@ The public images are **rendered JPG/PNG files**, not calibrated science data: t
 - Code: [MIT](LICENSE).
 - Images: **NASA/STScI** (Roman mission). This project is independent and is **not affiliated with or endorsed by NASA or STScI**. The images are not versioned here; see the [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and the [official first-images page](https://science.nasa.gov/mission/roman-space-telescope/first-images/) for the correct credit.
 
+- Data: Roman WFI program 1054 products served by the **MAST** archive (STScI); **Gaia DR3** (ESA/Gaia/DPAC, used under the Gaia data policy, please acknowledge it when you use the cross-match). Nothing downloaded is redistributed in this repository (`data/` and `outputs/` are gitignored).
+- Results here are exploratory and **not peer reviewed**; see the limits written in `docs/` (e.g. `docs/VALIDATION.md`, `docs/VARIABILITY.md`).
+
 ## Keywords
 galactic center, Milky Way, Sagittarius A*, Roman Space Telescope, WFI, crowded field photometry, source detection, deblending, astronomy catalog, HiPS, astropy, photutils, open science

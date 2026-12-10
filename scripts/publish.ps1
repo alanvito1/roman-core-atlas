@@ -1,5 +1,5 @@
-# DO NOT RUN yet: publishes the repository as PUBLIC on GitHub (effectively irreversible).
-# Run only when you decide to launch:  powershell -File scripts/publish.ps1
+# Publishes the repository as PUBLIC on GitHub (effectively irreversible).
+# Usage: powershell -File scripts/publish.ps1
 $ErrorActionPreference = "Stop"
 $name = "roman-core-atlas"
 gh repo create $name --public --source . --remote origin `
@@ -8,6 +8,6 @@ gh repo create $name --public --source . --remote origin `
 gh repo edit "alanvito1/$name" --enable-issues --enable-discussions `
   --add-topic galactic-center --add-topic milky-way --add-topic roman-space-telescope `
   --add-topic astronomy --add-topic astrophysics --add-topic astropy --add-topic photutils `
-  --add-topic source-detection --add-topic crowded-field --add-topic deep-learning `
+  --add-topic source-detection --add-topic crowded-field `
   --add-topic catalog --add-topic open-science --add-topic sagittarius-a
 git push -u origin main

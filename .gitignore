@@ -1,4 +1,4 @@
-# Dados pesados: baixe com scripts/download_images.py
+# Heavy data: download with scripts/download_images.py and scripts/fetch_mast_*.py
 data/
 *.fits
 *.fits.gz
