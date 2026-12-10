@@ -1,0 +1,9 @@
+astropy
+numpy
+scipy
+photutils
+sep
+astroquery
+pillow
+pandas
+matplotlib

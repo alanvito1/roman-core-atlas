@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Se usar este projeto, cite-o assim."
+title: "Roman Core Atlas"
+type: software
+authors:
+  - given-names: Alan
+    family-names: Victor
+license: MIT
+repository-code: "https://github.com/alanvito1/roman-core-atlas"
+keywords: [galactic center, roman space telescope, source detection, catalog, astronomy]

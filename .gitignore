@@ -1,0 +1,19 @@
+# Dados pesados: baixe com scripts/download_images.py
+data/
+*.fits
+*.fits.gz
+*.asdf
+*.tif
+*.tiff
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+*.egg-info/
+# Local
+.claude/
+.vscode/
+.idea/
+.env
