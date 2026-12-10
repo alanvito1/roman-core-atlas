@@ -41,6 +41,21 @@ Astrometria Roman−Gaia: deslocamento sistemático de ~−28 mas em Dec (≈−
 Resultado: **169.560 fontes** (após remover 5.642 duplicatas na sobreposição), densidade ~2.100 fontes/arcmin², AB(kron) mediana 18,9 e p99 de 22,0. Cruzamento com o Gaia (0,15″, PM corrigido): 262 fontes com contraparte; os 4 skycells isolados dão 83–89% das estrelas Gaia recuperadas, 32–42σ sobre o controle, com offsets sistemáticos de −14 a −28 mas em Dec. Saída (gitignored): `outputs/catalog/gc_f158_v0.parquet` com id, ra/dec, l/b, fluxos, AB, `det_significance`, `sharpness`, `is_extended`, `dust_ebv`, flags e `gaia_source_id/G/bp_rp`.
 **Cuidado:** 29% das fontes saem marcadas `is_extended` (48.513), improvável fisicamente: é blending em campo super lotado. Não tratar como galáxias.
 
+### Catálogo multi-filtro v1 (`scripts/fetch_mast_cats.py`, `scripts/build_catalog_multiband.py`)
+Baixei do MAST os catálogos L4 e previews de F062, F087, F106, F129, F184 e F213 nos mesmos 4 skycells (140 arquivos, 862 MB, fora do git). F146 (série temporal do GBTDS, 20+ épocas por skycell) **não** foi baixado. Há mais de uma visita para alguns filtros (F062, F087, F184, F213); em cada skycell/filtro uso a visita com mais fontes e descarto as parciais. O v1 parte do v0 (F158) e anexa a fonte mais próxima (≤0,1″) em cada filtro: 169.560 fontes × 48 colunas.
+
+| Filtro | Fontes no filtro | Casadas com F158 | Sep. mediana | AB mediana (catálogo) |
+|---|---|---|---|---|
+| F062 | 16.411 | 3,4% | 22 mas | ~23 |
+| F087 | 23.707 | 6,4% | 26 mas | ~23 |
+| F106 | 113.240 | 45,9% | 21 mas | ~23 |
+| F129 | 197.626 | 83,5% | 12 mas | ~21 |
+| F184 | 167.423 | 76,3% | 13 mas | ~17,6 |
+| F213 | 172.665 | 66,8% | 16 mas | ~17 |
+
+107.585 fontes têm ≥4 dos 5 filtros do infravermelho próximo. Cores AB (mediana, p5–p95): F106−F158 = 4,8 (1,1–6,5); F158−F213 = 1,6 (0,6–2,8); F106−F213 = 6,4 (2,4–8,3). Cores tão vermelhas confirmam a extinção enorme na direção do centro; o azul (F062/F087) quase não detecta nada (só 3–6% das fontes F158).
+**Cuidados:** as magnitudes são `kron_abmag` do catálogo e os filtros têm exposições/profundidades diferentes (as medianas não são comparáveis entre si); a separação mediana de 12–26 mas indica casamentos reais, mas em densidade de 2.100 fontes/arcmin² ainda há casamentos falsos (~2% a 0,1″) em filtros com fontes muito mais numerosas que o F158. Não apliquei correção de extinção nem verifiquei a calibração fotométrica entre visitas.
+
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
 - **Euclid Deep Bulge Survey**, 150 M de estrelas ([arXiv:2612.00156](https://arxiv.org/abs/2612.00156)): contagens e IMF no bulbo.

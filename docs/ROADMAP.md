@@ -12,7 +12,8 @@
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
 - [x] Georreferenciar: resolvido com os catálogos L4 do MAST (ra/dec nativos); astrometria vs Gaia validada em 1 skycell (42σ, ~30 mas)
 - [x] Catálogo v0 F158 (4 skycells públicos, 169.560 fontes); demais filtros e skycells ainda não publicados no MAST
-- [ ] Catálogo multi-filtro (F062/F106/F129/F184/F213 nos mesmos skycells) para cores e extinção
+- [x] Catálogo multi-filtro v1 (F062–F213 nos 4 skycells públicos; F146 série temporal não baixado)
+- [ ] Mapa de extinção/avermelhamento a partir das cores e comparação com dust_ebv e a teia de poeira
 - [ ] Catálogo v0 (Parquet + CSV) com ID, posição, fluxo, incerteza, flags
 - [ ] Cruzamento com Gaia/SIMBAD/VizieR e lista de fontes sem contrapartida
 - [ ] Localizador web (busca por coordenada/nome, sobreposição do catálogo)
