@@ -5,8 +5,8 @@
 - [x] Baseline: detecção com photutils no mosaico e nos recortes (`docs/BASELINE.md`)
 - [x] Completude por injeção-recuperação e controle Poisson (`docs/ANALISE.md`)
 - [x] Baixar Gaia DR3 da região (`scripts/fetch_gaia.py`)
-- [ ] Plate solve: **falhou** no JPG de 3″/px (3 tentativas, ver `docs/VALIDACAO.md`); tentar a versão 12,5% (290 MB) ou FITS do MAST
-- [ ] Pureza e validação contra Gaia/HST (depende do plate solve; 6 tentativas falharam, ver docs/VALIDACAO.md)
+- [x] Plate solve do JPG: falhou (6 tentativas); **substituído** pelos catálogos L4 do MAST, que já têm RA/Dec (`docs/VALIDACAO.md`)
+- [x] Validação astrométrica contra Gaia (42σ, ~30 mas, 1 skycell; 83–89% nos 4). Pureza do catálogo e HST: pendentes
 - [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
@@ -15,9 +15,9 @@
 - [x] Catálogo multi-filtro v1 (F062–F213 nos 4 skycells públicos; F146 série temporal não baixado)
 - [x] Mapa de avermelhamento (F158−F213 e F129−F184, α≈2,3); ver docs/VALIDACAO.md
 - [x] Extração de filamentos no Roman (densidade e avermelhamento) com controles: excesso fraco, sem teia (docs/ANALISE.md 3b)
-- [ ] Catálogo v0 (Parquet + CSV) com ID, posição, fluxo, incerteza, flags
-- [ ] Cruzamento com Gaia/SIMBAD/VizieR e lista de fontes sem contrapartida
-- [ ] Localizador web (busca por coordenada/nome, sobreposição do catálogo)
+- [x] Catálogo de release (Parquet + CSV.gz) com ID, posição, fluxo, incerteza e `quality` (`docs/CATALOGO.md`)
+- [x] Cruzamento com Gaia e listas sem contrapartida (6.080 IR sem Gaia; 42 Gaia sem Roman). SIMBAD/VizieR inacessíveis (404): pendente
+- [x] Localizador web (`scripts/build_locator.py`, HTML único; falta teste visual em navegador)
 - [ ] Detector de deep learning para campo lotado, comparado ao baseline
-- [ ] Triagem de anomalias e validação humana
-- [ ] Trocar JPG/PNG por dados FITS/ASDF do MAST quando publicados
+- [~] Triagem: 1.218 outliers de cor listados; **validação humana pendente**
+- [x] Dados reais do MAST (L3/L4) já em uso; falta baixar os `coadd.asdf` (~500 MB cada) se precisar de pixels
