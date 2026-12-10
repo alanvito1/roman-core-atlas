@@ -36,6 +36,11 @@ Baixei a versão de 12,5% (`data/galactic_center_125/`, fora do git); as estrela
 
 Astrometria Roman−Gaia: deslocamento sistemático de ~−28 mas em Dec (≈−2 mas em RA), dispersão ~40 mas; mediana |Δ| = 26 mas (ordem de 0,5 px de 0,055″/px). As 7 estrelas G<14,5 têm resíduos maiores (50–125 mas), compatível com saturação/centroide das mais brilhantes. Das estrelas Gaia na faixa 12<G<14, 62% foram recuperadas (as brilhantes saturam). **Limite:** é UM skycell (4,6′ de ~3,4°) e UM filtro; falta repetir nos demais e medir a pureza do catálogo Roman (a maior parte das 42.877 fontes sem Gaia é esperada: o Gaia não vê estrelas avermelhadas/fracas do bojo).
 
+### Catálogo v0 (F158, todos os skycells públicos): `scripts/build_catalog.py`
+**Cobertura pública real:** o MAST só tem **4 skycells** com F158 (uma visita parcial de 232 fontes foi ignorada), formando um retalho de ~81 arcmin² (≈0,13°×0,17°, |b|<0,14°) em torno de Sgr A*, **não** os 3,4°×3,35° do mosaico de primeira luz. Os demais filtros também são pontuais (F062:13, F087:8, F106:5, F129:5, F184:13, F213:21 entradas, F146:60).
+Resultado: **169.560 fontes** (após remover 5.642 duplicatas na sobreposição), densidade ~2.100 fontes/arcmin², AB(kron) mediana 18,9 e p99 de 22,0. Cruzamento com o Gaia (0,15″, PM corrigido): 262 fontes com contraparte; os 4 skycells isolados dão 83–89% das estrelas Gaia recuperadas, 32–42σ sobre o controle, com offsets sistemáticos de −14 a −28 mas em Dec. Saída (gitignored): `outputs/catalog/gc_f158_v0.parquet` com id, ra/dec, l/b, fluxos, AB, `det_significance`, `sharpness`, `is_extended`, `dust_ebv`, flags e `gaia_source_id/G/bp_rp`.
+**Cuidado:** 29% das fontes saem marcadas `is_extended` (48.513), improvável fisicamente: é blending em campo super lotado. Não tratar como galáxias.
+
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
 - **Euclid Deep Bulge Survey**, 150 M de estrelas ([arXiv:2612.00156](https://arxiv.org/abs/2612.00156)): contagens e IMF no bulbo.

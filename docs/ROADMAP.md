@@ -11,7 +11,8 @@
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
 - [x] Georreferenciar: resolvido com os catálogos L4 do MAST (ra/dec nativos); astrometria vs Gaia validada em 1 skycell (42σ, ~30 mas)
-- [ ] Baixar catálogos dos demais skycells/filtros (~12 MB cada) e montar o catálogo do Centro Galáctico
+- [x] Catálogo v0 F158 (4 skycells públicos, 169.560 fontes); demais filtros e skycells ainda não publicados no MAST
+- [ ] Catálogo multi-filtro (F062/F106/F129/F184/F213 nos mesmos skycells) para cores e extinção
 - [ ] Catálogo v0 (Parquet + CSV) com ID, posição, fluxo, incerteza, flags
 - [ ] Cruzamento com Gaia/SIMBAD/VizieR e lista de fontes sem contrapartida
 - [ ] Localizador web (busca por coordenada/nome, sobreposição do catálogo)
