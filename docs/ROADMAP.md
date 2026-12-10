@@ -9,7 +9,7 @@
 - [x] Astrometric validation against Gaia (42σ, ~30 mas, 1 skycell; 83–89% across the 4). Catalog purity and HST: pending
 - [ ] Validate the dust web against Herschel Hi-GAL / extinction maps
 - [x] Planetary microlensing anomaly finder (prototype, synthetic curves)
-- [~] Real GBTDS data (F146, 15 epochs): public catalog photometry is not stable (3–5% within a night), 19 persistent-excess candidates NOT confirmed (`docs/VARIABILITY.md`). Microlensing/planets: dense light curves, forced photometry on L2 and MulensModel are missing
+- [~] Real GBTDS data (F146): forced photometry on 20 L2 exposures done (`scripts/forced_phot.py`, own ASDF reader); repeatability 3% (catalog 3.7–5%), limited by the single-ePSF model; the persistent-scatter stars are PSF/pixel-phase systematics (uncorrelated between consecutive exposures), no variable confirmed (`docs/VARIABILITY.md`). Next: spatially varying phase-aware PSF, then microlensing/planet fits (MulensModel/pyLIMA not installed).
 - [x] Georeferencing: solved with the MAST L4 catalogs (native ra/dec); astrometry vs Gaia validated on 1 skycell (42σ, ~30 mas)
 - [x] F158 v0 catalog (4 public skycells, 169,560 sources); other filters and skycells not yet published on MAST
 - [x] Multi-filter v1 catalog (F062–F213 on the 4 public skycells; F146 time series not downloaded)
