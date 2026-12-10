@@ -7,3 +7,5 @@ astroquery
 pillow
 pandas
 matplotlib
+scikit-image
+pytest

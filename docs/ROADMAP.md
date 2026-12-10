@@ -3,7 +3,9 @@
 - [x] Baixar imagens públicas do Centro Galáctico (`scripts/download_images.py`)
 - [x] Coletar e selecionar literatura recente (`research/`)
 - [x] Baseline: detecção com photutils no mosaico e nos recortes (`docs/BASELINE.md`)
-- [ ] Medir completude/pureza com estrelas sintéticas injetadas e comparar com Gaia/HST
+- [x] Completude por injeção-recuperação e controle Poisson (`docs/ANALISE.md`)
+- [ ] Pureza e validação contra Gaia/HST: plate solve com centro RA 17:45:40,04 Dec −29:00:28,1 e escala ~3″/px (mosaico JPG)
+- [ ] Validar a teia de poeira contra Herschel Hi-GAL / mapas de extinção
 - [x] Buscador de anomalias planetárias por microlente (protótipo, curvas sintéticas)
 - [ ] Refinar candidatos com lente binária real (MulensModel) e testar em dados reais do GBTDS
 - [ ] Georreferenciar: obter WCS (ou ancorar com Gaia) para converter pixels em coordenadas galácticas

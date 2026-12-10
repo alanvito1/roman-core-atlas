@@ -29,6 +29,11 @@ python scripts/download_images.py      # ~145 MB em data/galactic_center/
 ```
 As imagens públicas são **JPG/PNG renderizados**, não dados científicos calibrados: servem para prototipar. Dados FITS/ASDF reais virão do arquivo MAST quando disponíveis.
 
+## Análises
+- [docs/ANALISE.md](docs/ANALISE.md): completude, distâncias entre estrelas (contra controle Poisson), teia de poeira, anomalias.
+- [docs/VALIDACAO.md](docs/VALIDACAO.md): fontes de comparação e o papel (limitado) do Lean.
+- Testes: `pytest tests`.
+
 ## Pesquisa
 - [research/SELECAO.md](research/SELECAO.md): artigos dos últimos 90 dias relevantes ao projeto, com tamanho dos PDFs.
 - [research/papers.csv](research/papers.csv): todos os 190 artigos coletados (`python scripts/fetch_papers.py`).
