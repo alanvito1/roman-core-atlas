@@ -25,6 +25,10 @@ Baixei a versão de 12,5% (`data/galactic_center_125/`, fora do git); as estrela
 **Leitura:** o brilho das estrelas laranja do bojo no render (infravermelho próximo) não tem relação com a magnitude G do Gaia (muito avermelhadas), e o render tem contraste/saturação estirados. Casar por densidade ou por brilho não funciona; a votação de pares também não, pelo menos sem normalizar o número de pares por escala. Nenhum WCS foi gravado. Os scripts ficam no repositório como tentativas documentadas.
 **Próximos passos possíveis:** (a) dados FITS/ASDF reais do MAST, que trazem WCS (a rota mais confiável; ainda não verifiquei se foram publicados); (b) âncoras manuais: identificar à mão 4–6 estrelas brilhantes e isoladas (inclusive em imagens de recorte com legenda) e ajustar o WCS por mínimos quadrados; (c) casar com um catálogo no infravermelho próximo (2MASS/VVV/UKIDSS) em vez do Gaia, que combina melhor com F158/F184 (o VizieR não respondeu daqui; tentar via IRSA/MAST).
 
+### Dados reais no MAST: **já publicados** (verificado em 10/12/2026)
+`astroquery.mast.MastMissions(mission='roman')` responde daqui. Programa **1054** (título MAST: "CAR-910 Early GBTDS observations"), cobrindo o Centro Galáctico em 15/set–20/out/2026, com mosaicos L3/L4 por *skycell* (~4,6′) nos filtros F062, F087, F106, F129, F146, F158, F184 e F213, todos `PUBLIC`. Cada skycell tem `*_coadd.asdf` (L3, ~500 MB, com WCS), `*_segm.asdf` (L4, ~100 MB), `*_cat.parquet` (L4, ~12 MB, **catálogo de fontes**) e preview PNG. O skycell central (`267m27x51y29`) é o de RA 266,4546, Dec −29,0260. Baixei o catálogo e o preview do F158 em `data/mast/` (fora do git). Isso torna o plate solve do JPG desnecessário: o catálogo já traz RA/Dec e dá para cruzar direto com Gaia.
+Pendente: ler o parquet (falta `pyarrow`), medir colunas e casar com o Gaia.
+
 ## Catálogos e levantamentos para cruzar
 Verificados (aparecem na literatura recente coletada em `research/`):
 - **Euclid Deep Bulge Survey**, 150 M de estrelas ([arXiv:2612.00156](https://arxiv.org/abs/2612.00156)): contagens e IMF no bulbo.
